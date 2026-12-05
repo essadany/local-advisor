@@ -1,0 +1,25 @@
+services:
+  backend:
+    image: maven:3.9.7-eclipse-temurin-21
+    working_dir: /app
+    command: >
+      sh -c "apt-get update >/dev/null
+      && apt-get install -y --no-install-recommends inotify-tools >/dev/null
+      && ./mvnw -B -ntp spring-boot:run &
+      SPRING_PID=$$!;
+      trap 'kill $$SPRING_PID 2>/dev/null' EXIT;
+      while inotifywait -q -r -e close_write,create,delete,move /app/src /app/pom.xml >/dev/null; do
+        echo '[dev] change detected, compiling...';
+        ./mvnw -B -ntp -DskipTests compile || true;
+      done"
+    volumes:
+      - ./backend/localadvisor:/app
+      - maven-cache:/root/.m2
+    environment:
+      DB_URL: ${DB_URL}
+      DB_PASSWORD: ${DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+
+volumes:
+  maven-cache:
