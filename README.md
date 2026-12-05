@@ -23,9 +23,13 @@ LocalAdvisor est une plateforme collaborative où les utilisateurs partagent, d�
 1. **Ouvrir `stack_my_settings`** et renseigner les valeurs réelles pour `DB_PASSWORD` et `JWT_SECRET`.
 2. **Lancer le projet en local :**
    ```bash
-   docker-compose up --env-file stack_my_settings --build
+   docker compose --env-file stack_my_settings up --build
    ```
-3. **Interfaces :**
+3. **Lancer en mode dev (auto-reload backend sur changements de code) :**
+   ```bash
+   docker compose --env-file stack_my_settings -f docker-compose.yml -f docker-compose.dev.yml up
+   ```
+4. **Interfaces :**
    - Frontend (SPA) : http://localhost:4173
    - Backend (API REST) : http://localhost:8080
 

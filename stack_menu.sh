@@ -3,6 +3,7 @@ set -euo pipefail
 
 ENV_FILE="stack_my_settings"
 COMPOSE_FILE="docker-compose.yml"
+DEV_COMPOSE_FILE="docker-compose.dev.yml"
 BACKEND_DIR="backend/localadvisor"
 
 open_terminal() {
@@ -30,17 +31,30 @@ open_jshell() {
   open_terminal "LocalAdvisor DB Shell (JShell)" "$(pwd)/$BACKEND_DIR/jshell.sh"
 }
 
+compose_files() {
+  local files=(-f "$COMPOSE_FILE")
+  if [[ "${DEV_MODE:-0}" == "1" ]]; then
+    files+=(-f "$DEV_COMPOSE_FILE")
+  fi
+  printf '%s\n' "${files[@]}"
+}
+
 open_logs() {
-  local cmd="cd $(pwd) && docker compose --env-file $ENV_FILE -f $COMPOSE_FILE logs -f"
+  local files=()
+  while IFS= read -r line; do files+=("$line"); done < <(compose_files)
+  local cmd="cd $(pwd) && docker compose --env-file $ENV_FILE ${files[*]} logs -f"
   open_terminal "LocalAdvisor Logs" "$cmd"
 }
 
 show_menu() {
+  local mode="prod"
+  [[ "${DEV_MODE:-0}" == "1" ]] && mode="dev (auto-reload backend)"
   echo "=============================="
   echo "  LocalAdvisor Stack Manager"
   echo "=============================="
   echo "Services: backend (8080) | frontend (4173) | postgres-db (5432)"
   echo "Env file: $ENV_FILE"
+  echo "Mode: $mode"
   echo "------------------------------"
   echo " 1) Start stack        (docker compose --env-file $ENV_FILE up --build -d)"
   echo " 2) Stop stack         (docker compose --env-file $ENV_FILE down)"
@@ -48,6 +62,7 @@ show_menu() {
   echo " 4) View logs          (docker compose --env-file $ENV_FILE logs -f)"
   echo " 5) Logs: new terminal (opens logs in a separate window)"
   echo " 6) Database: psql     (docker compose exec postgres-db psql)"
+  echo " 7) Toggle dev mode    (use docker-compose.dev.yml for backend auto-reload)"
   echo " 8) Database: JShell Console (ad-hoc Java/JPA queries, Django shell_plus-like)"
   echo " 9) Resync password   (update postgres pwd from stack_my_settings)"
   echo "10) Exit"
@@ -58,23 +73,34 @@ show_menu() {
 show_help() {
   echo "LocalAdvisor Stack Manager"
   echo ""
-echo "Usage: $0 {menu|start|stop|logs|psql|jshell|-h}"
-echo ""
-echo "Commands:"
-echo "  menu      Interactive menu (default)"
-echo "  start     Build images and start containers (detached)"
-echo "  stop      Stop and remove containers"
-echo "  logs      Tail logs from all services"
-echo "  psql      Open psql shell into postgres-db"
-echo "  jshell    Open JShell Console with JPA repos pre-imported (new terminal)"
-echo "  -h, --help  Show this help"
+  echo "Usage: $0 [--dev] {menu|start|stop|logs|psql|jshell|-h}"
   echo ""
-  echo "All commands use: docker compose --env-file $ENV_FILE -f $COMPOSE_FILE"
+  echo "Commands:"
+  echo "  menu      Interactive menu (default)"
+  echo "  start     Start containers (detached). In --dev mode, backend auto-reloads on code changes"
+  echo "  stop      Stop and remove containers"
+  echo "  logs      Tail logs from all services"
+  echo "  psql      Open psql shell into postgres-db"
+  echo "  jshell    Open JShell Console with JPA repos pre-imported (new terminal)"
+  echo "  -h, --help  Show this help"
+  echo ""
+  echo "Options:"
+  echo "  --dev     Use docker-compose.dev.yml overlay (mounted source + Spring Boot DevTools auto-reload)"
+  echo ""
+  echo "All commands use: docker compose --env-file $ENV_FILE -f $COMPOSE_FILE [-f $DEV_COMPOSE_FILE]"
 }
 
 docker_compose() {
-  docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" "$@"
+  local files=()
+  while IFS= read -r line; do files+=("$line"); done < <(compose_files)
+  docker compose --env-file "$ENV_FILE" "${files[@]}" "$@"
 }
+
+DEV_MODE=0
+if [[ "${1:-}" == "--dev" ]]; then
+  DEV_MODE=1
+  shift
+fi
 
 case "${1:-menu}" in
   -h|--help)
@@ -102,6 +128,10 @@ case "${1:-menu}" in
           echo "Opening psql shell into postgres-db ..."
           docker_compose exec postgres-db psql -U "${POSTGRES_USER:-postgres}" "${POSTGRES_DB:-localadvisor}"
           ;;
+        7)
+          if [[ "$DEV_MODE" == "1" ]]; then DEV_MODE=0; else DEV_MODE=1; fi
+          echo "Dev mode: $DEV_MODE (1=auto-reload backend via $DEV_COMPOSE_FILE)"
+          ;;
          8) open_jshell ;;
          9)
           echo "Resyncing postgres password from $ENV_FILE ..."
@@ -110,8 +140,7 @@ case "${1:-menu}" in
           docker_compose restart backend
           echo "Password resynced and backend restarted."
           ;;
-         10) exit 0 ;;
-         10) exit 0 ;;
+        10) exit 0 ;;
         *) echo "Invalid choice." ;;
       esac
       echo ""
