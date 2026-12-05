@@ -9,6 +9,7 @@ services:
       && apt-get install -y --no-install-recommends inotify-tools >/dev/null 2>&1
       || echo '[dev] inotify-tools unavailable; auto-compile watcher disabled';
       chmod +x ./mvnw || true;
+      mkdir -p /app/target && chmod -R u+rwX /app/target || true;
       ./mvnw -B -ntp spring-boot:run &
       SPRING_PID=$$!;
       trap 'kill $$SPRING_PID 2>/dev/null' EXIT;
