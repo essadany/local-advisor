@@ -26,6 +26,7 @@ services:
     volumes:
       - ./backend/localadvisor:/app
       - maven-cache:/root/.m2
+      - /app/target
     environment:
       DB_URL: ${DB_URL}
       DB_PASSWORD: ${DB_PASSWORD}
