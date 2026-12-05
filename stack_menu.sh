@@ -39,6 +39,13 @@ compose_files() {
   printf '%s\n' "${files[@]}"
 }
 
+compose_cmd() {
+  local files=()
+  while IFS= read -r line; do files+=("$line"); done < <(compose_files)
+  printf 'docker compose --env-file %q' "$ENV_FILE"
+  printf ' %q' "${files[@]}"
+}
+
 open_logs() {
   local files=()
   while IFS= read -r line; do files+=("$line"); done < <(compose_files)
@@ -49,6 +56,8 @@ open_logs() {
 show_menu() {
   local mode="prod"
   [[ "${DEV_MODE:-0}" == "1" ]] && mode="dev (auto-reload backend)"
+  local dc
+  dc="$(compose_cmd)"
   echo "=============================="
   echo "  LocalAdvisor Stack Manager"
   echo "=============================="
@@ -56,15 +65,15 @@ show_menu() {
   echo "Env file: $ENV_FILE"
   echo "Mode: $mode"
   echo "------------------------------"
-  echo " 1) Start stack        (docker compose --env-file $ENV_FILE up --build -d)"
-  echo " 2) Stop stack         (docker compose --env-file $ENV_FILE down)"
-  echo " 3) Restart stack      (down + up --build -d)"
-  echo " 4) View logs          (docker compose --env-file $ENV_FILE logs -f)"
+  echo " 1) Start stack        ($dc up --build -d)"
+  echo " 2) Stop stack         ($dc down)"
+  echo " 3) Restart stack      ($dc down && $dc up --build -d)"
+  echo " 4) View logs          ($dc logs -f)"
   echo " 5) Logs: new terminal (opens logs in a separate window)"
-  echo " 6) Database: psql     (docker compose exec postgres-db psql)"
+  echo " 6) Database: psql     ($dc exec postgres-db psql -U \${POSTGRES_USER:-postgres} \${POSTGRES_DB:-localadvisor})"
   echo " 7) Toggle dev mode    (use docker-compose.dev.yml for backend auto-reload)"
   echo " 8) Database: JShell Console (ad-hoc Java/JPA queries, Django shell_plus-like)"
-  echo " 9) Resync password   (update postgres pwd from stack_my_settings)"
+  echo " 9) Resync password    (update postgres pwd from $ENV_FILE, then restart backend)"
   echo "10) Exit"
   echo "=============================="
   read -rp "Choice: " choice
