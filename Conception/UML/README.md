@@ -1,8 +1,6 @@
 # Diagrammes UML — LocalAdvisor
 
-Les diagrammes sont désormais écrits en **PlantUML** (`.puml`), c'est-à-dire en texte
-versionnable, relisible en revue et régénérable à tout moment. Les anciens exports PNG
-(`2025-03-11`) sont conservés uniquement à titre d'historique.
+Les diagrammes sont écrits en **PlantUML** (`.puml`), donc versionnables et modifiables en revue. Les PNG du 11/03/2025 sont conservés comme historique.
 
 ## Fichiers
 
@@ -18,45 +16,29 @@ versionnable, relisible en revue et régénérable à tout moment. Les anciens e
 
 ## Générer les images
 
-Option A — extension IDE : installer **PlantUML** (VS Code / IntelliJ) et ouvrir un `.puml`.
-
-Option B — CLI (nécessite Java) :
+Ouvrir un `.puml` avec l'extension PlantUML, ou utiliser la CLI (Java requis) :
 
 ```bash
 # Récupérer le jar une fois
 curl -L -o plantuml.jar https://github.com/plantuml/plantuml/releases/latest/download/plantuml.jar
 
-# Vérifier la syntaxe sans générer d'image
+# Vérifier et générer les images (Graphviz requis pour les diagrammes de classes et cas d'utilisation)
 java -jar plantuml.jar -checkonly *.puml
-
-# Générer tous les PNG (nécessite Graphviz "dot")
 java -jar plantuml.jar -tpng *.puml
 
-# Variante sans Graphviz : moteur de layout Java intégré (Smetana)
+# Alternative sans Graphviz
 java -jar plantuml.jar -Playout=smetana -tpng *.puml
 ```
 
-Option C — serveur en ligne : coller le contenu d'un `.puml` sur <https://www.plantuml.com/plantuml>.
-
-> Les PNG générés portent le nom du fichier source (`sequence-connexion.png`, etc.).
-> Graphviz n'est requis que pour les diagrammes de classes et de cas d'utilisation ;
-> `-Playout=smetana` fonctionne partout.
-
-## Dépannage — « Dot Executable: /opt/local/bin/dot ... not found »
-
-Les diagrammes de **classes** et de **cas d'utilisation** utilisent Graphviz par défaut.
-Si le preview affiche une petite image avec ce message en vert, deux solutions :
-
-1. **Recommandée (déjà en place)** : le pragma `!pragma layout smetana` en tête de
-   `cas-utilisation.puml` et `diagramme-classes.puml` force le moteur Java intégré.
-   Aucune installation nécessaire.
-2. **Alternative** : installer Graphviz (`sudo apt install graphviz`) et vérifier que le
-   chemin configuré dans l'extension correspond à `which dot`.
-   Pour VS Code : `plantuml.render` = `"Smetana"` ou `plantuml.java` selon la version.
-
-Les diagrammes de séquence n'utilisent pas Graphviz et ne sont pas concernés.
+En cas d'erreur Graphviz (« Dot Executable ... not found »), utiliser `-Playout=smetana` ou installer Graphviz et configurer son chemin dans l'extension.
 
 ## Règle
 
 Ne jamais commiter uniquement un export image. Si un PNG est publié, le `.puml`
 correspondant doit être versionné dans le même commit.
+
+## À synchroniser avec le code
+
+- AuthZ : identité JWT, rôles/propriété et réponses `401/403/404`.
+- API et données : DTO, pagination, favoris `/users/me`, contraintes et `ratingAvg`/`ratingCount` dérivés.
+- Exploitation : probes Actuator si représentées.

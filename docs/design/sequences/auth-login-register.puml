@@ -1,0 +1,71 @@
+@startuml auth-login-register
+title Cible — Authentification (register/login) avec DTO + ProblemDetail
+autonumber
+skinparam shadowing false
+skinparam sequence {
+  ArrowColor #334155
+  LifeLineBorderColor #94A3B8
+  ParticipantBorderColor #334155
+  ParticipantBackgroundColor #F8FAFC
+}
+
+actor "Client SPA" as C
+participant "AuthController\n/api/v1/auth" as AC
+participant "AuthService" as AS
+participant "UserRepository" as UR
+participant "PasswordEncoder(BCrypt)" as PE
+participant "JwtUtil" as JU
+database "PostgreSQL" as DB
+
+== Register ==
+C -> AC : POST /auth/register\nRegisterRequest {name,email,password}
+AC -> AC : @Valid DTO
+alt DTO invalide
+  AC --> C : 400 ProblemDetail\n(type, title, status, detail, errors[])
+else DTO valide
+  AC -> AS : register(request)
+  AS -> UR : existsByEmail(email)
+  UR -> DB : SELECT exists(...)
+  DB --> UR : false/true
+  alt Email déjà utilisé
+    AS --> AC : ConflictException
+    AC --> C : 409 ProblemDetail
+  else Email disponible
+    AS -> PE : encode(password)
+    PE --> AS : hash BCrypt
+    AS -> UR : save(User role=USER)
+    UR -> DB : INSERT user
+    DB --> UR : User
+    AS -> JU : generateToken(userId,email,role)
+    JU --> AS : JWT HS256 (exp court)
+    AS --> AC : AuthResponse DTO
+    AC --> C : 201 {token,type=Bearer,expiresIn,userDto}
+  end
+end
+
+== Login ==
+C -> AC : POST /auth/login\nLoginRequest {email,password}
+AC -> AC : @Valid DTO
+AC -> AS : login(request)
+AS -> UR : findByEmail(email)
+UR -> DB : SELECT user
+DB --> UR : Optional<User>
+alt Identifiants invalides / user absent
+  AS --> AC : UnauthorizedException
+  AC --> C : 401 ProblemDetail
+else OK
+  AS -> PE : matches(raw, hash)
+  PE --> AS : true
+  AS -> JU : generateToken(...)
+  JU --> AS : JWT
+  AS --> AC : AuthResponse DTO
+  AC --> C : 200 {token,type=Bearer,expiresIn,userDto}
+end
+
+note right of AC
+  - Pas d'entité JPA en entrée/sortie
+  - Pas de password/token dans logs
+  - Rate limiting login/register (cible)
+  - JWT stateless Phase 1 ; OIDC/Keycloak si SSO/MFA
+end note
+@enduml

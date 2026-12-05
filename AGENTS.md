@@ -17,7 +17,7 @@ If a pattern requires a comment to explain, the pattern is wrong.
 
 | Layer | Choice | Rationale |
 |-------|--------|-----------|
-| Backend | Spring Boot 3, Java 21, Maven | LTS Java, mature ecosystem, GraalVM-ready |
+| Backend | Spring Boot 4.1.x (current 3.4.3 → target 4.1.3), Java 21, Maven | Supported OSS line, LTS Java, mature ecosystem |
 | Frontend | Vue 3, Vite, TypeScript, Pinia | Composition API for scale, Vite for speed, Pinia over Vuex |
 | Database | PostgreSQL 16 | JSONB, CTE, robust GIS extensions if needed later |
 | Auth | JWT (stateless) | No session store, scales horizontally trivially |
@@ -47,15 +47,16 @@ docker compose --env-file stack_my_settings up --build
 # Run backend tests
 cd backend/localadvisor && ./mvnw verify
 
-# Run frontend tests
-cd frontend && npm run test:unit
+# Run frontend checks and tests (CI target adds lint:check/test:unit:ci, ADR 0007)
+cd frontend && npm run type-check && npm run test:unit -- --run
 
 # Build and verify Docker images
 docker compose --env-file stack_my_settings build
 ```
 
 Before pushing, verify: `docker compose --env-file stack_my_settings up --build` succeeds.
-After pushing, verify the pipeline builds, tests, and scans without failures.
+After pushing, verify the pipeline builds, tests, and scans without failures (ADR 0007:
+backend verify, frontend checks, Docker build, Trivy/Gitleaks).
 
 ---
 
@@ -66,5 +67,5 @@ After pushing, verify the pipeline builds, tests, and scans without failures.
 - [ ] No secrets in code
 - [ ] No `any` in TypeScript, no `@SuppressWarnings` in Java
 - [ ] API changes documented (or issue/PR description updated)
-- [ ] Database migration is reversible
+- [ ] Database migration has a documented rollback/compensation strategy (Flyway CE is forward-only)
 - [ ] PR reviewed and green

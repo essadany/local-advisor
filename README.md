@@ -2,25 +2,28 @@
 
 ---
 
-LocalAdvisor est une plateforme collaborative où les utilisateurs partagent, découvrent et évaluent les meilleurs endroits de leur ville (restaurants, cafés, salles de sport, coiffeurs…).
+LocalAdvisor permet de découvrir, partager et évaluer des lieux (restaurants, cafés, salles de sport, coiffeurs…).
 
 ## Technologie principale
 
-- 🖥 **Backend:** Spring Boot 3 (Java 21, Maven), Sécurité JWT, JPA/Hibernate (PostgreSQL)
+- 🖥 **Backend:** Spring Boot 3.4.3 (Java 21, Maven), Sécurité JWT, JPA/Hibernate (PostgreSQL)
 - 🎨 **Frontend:** Vue 3, Vite, TypeScript, Pinia
 - 🐘 **Base de données:** PostgreSQL
+
+> Spring Boot 3.4.3 n'est plus supporté OSS. La cible de migration est 4.1.x ; détails dans [`docs/design/architecture.md` §6](docs/design/architecture.md#s6).
 
 ## Architecture & Conteneurisation
 
 - Dockerfiles et `.dockerignore` sont rassemblés dans le dossier `/docker`.
-- Orchestration via Docker Compose pour le développement local.
-- Les variables d'environnement sont regroupées dans `stack_my_settings`.
+- Orchestration locale via Docker Compose.
+- Cible d'hébergement : **Oracle Cloud Always Free (0 €)** — A1 2 OCPU / 12 Go + 2 VM AMD micro. Tout dépassement doit être explicitement payant.
+- Les variables d'environnement sont regroupées dans `stack_my_settings` (modèle CI-safe : `stack_my_settings.example`).
 
 ---
 
 ## Démarrage rapide
 
-1. **Ouvrir `stack_my_settings`** et renseigner les valeurs réelles pour `DB_PASSWORD` et `JWT_SECRET`.
+1. **Copier `stack_my_settings.example` vers `stack_my_settings`** et renseigner les valeurs réelles pour `DB_PASSWORD` et `JWT_SECRET`.
 2. **Lancer le projet en local :**
    ```bash
    docker-compose up --env-file stack_my_settings --build

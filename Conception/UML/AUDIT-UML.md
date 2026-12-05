@@ -1,9 +1,6 @@
 # Audit des diagrammes UML — LocalAdvisor
 
-> Audit réalisé le 14/11/2026 à partir du code source (`backend/localadvisor`, `frontend/src`).
-> Les trois livrables existants sont des exports PNG non versionnables et n'ont pas pu être
-> inspectés visuellement par l'outil. Le modèle réel a donc été reconstruit depuis le code, qui
-> reste la source de vérité. Les diagrammes corrigés sont fournis en **PlantUML** dans ce dossier.
+> Audit du 14/11/2026, réalisé depuis `backend/localadvisor` et `frontend/src` (source de vérité). Les anciens PNG n'étant pas inspectables, les diagrammes ont été reconstruits en PlantUML.
 
 ---
 
@@ -15,11 +12,7 @@
 | `class diagram-2025-03-11-155413.png` | Classes | PNG | Idem ; aucun fichier source associé |
 | `sequence diagram-2025-03-11-134316.png` | Séquence | PNG | Un seul scénario, non identifiable |
 
-**Constat :** un diagramme sans source est un diagramme mort. Toute évolution du code le rend
-immédiatement faux, sans possibilité de le corriger ni de le relire en revue.
-
-**Correction :** les diagrammes sont désormais des fichiers `.puml` versionnés (voir `README.md`).
-Les PNG restent dans le dossier à titre d'historique et pourront être supprimés après validation.
+**Correction :** les sources `.puml` versionnées remplacent les PNG comme référence (voir `README.md`). Les anciens exports sont conservés temporairement comme historique.
 
 ---
 
@@ -89,24 +82,20 @@ Les PNG restent dans le dossier à titre d'historique et pourront être supprim�
 
 ## 5. Diagrammes régénérés
 
-| Fichier | Contenu |
-|---|---|
-| `cas-utilisation.puml` | Acteurs, cas d'utilisation, frontière du système, éléments non implémentés |
-| `diagramme-classes.puml` | Modèle du domaine réel avec cardinalités, contraintes et anomalies |
-| `sequence-inscription.puml` | `POST /api/v1/auth/register` |
-| `sequence-connexion.puml` | `POST /api/v1/auth/login` |
-| `sequence-creer-lieu.puml` | `POST /api/v1/places` (authentifié) |
-| `sequence-ajouter-avis.puml` | `POST /api/v1/reviews` (authentifié) |
-| `sequence-gerer-favoris.puml` | `POST /api/v1/users/{userId}/favorites` |
+Fichiers et commandes de génération : voir [`README.md`](README.md).
 
 ---
 
 ## 6. Recommandations prioritaires
 
-1. **Sécurité** : ajouter les contrôles d'autorisation (propriétaire ou `ADMIN`) sur les écritures.
-2. **Intégrité** : contrainte unique `(user_id, place_id)` sur `favorites` ; `nullable = false`
-   sur `reviews.user_id` / `reviews.place_id`.
-3. **Migrations** : remplacer `ddl-auto=update` par Flyway ou Liquibase.
-4. **Produit** : retirer du README et des diagrammes ce qui n'existe pas (notifications, carte,
-   suggestion de catégorie), ou les planifier explicitement hors périmètre.
-5. **Performance** : introduire la pagination et les filtres côté API avant d'augmenter le volume.
+1. **Sécurité** : authz propriétaire/rôle sur toutes les écritures ; identité issue du JWT ; tests 401/403/404/IDOR.
+2. **Contrat API** : DTO request/response, `@Valid`, pagination, enveloppe erreur complète, OpenAPI.
+3. **Intégrité** : unique `(user_id, place_id)` favorites ; `nullable = false` sur `reviews.user_id/place_id` ; indexes FK/filtres ; `Place.rating` dérivé.
+4. **Migrations** : Flyway baseline + `ddl-auto=validate`.
+5. **Exploitation** : Actuator liveness/readiness, healthcheck Docker/Compose corrigé, logs JSON + requestId.
+6. **Qualité** : CI bloquante (backend verify, frontend lint:check/type-check/test:unit:ci/build, scan, docker build).
+
+## 7. Alignement conception
+
+- Cibles : ADR 0002–0010 et les documents contrat API, sécurité, tests et observabilité dans `docs/design/`.
+- Synchroniser les `.puml` avec l'implémentation (authz, DTO, favoris `/me`, rating et Actuator représenté).
