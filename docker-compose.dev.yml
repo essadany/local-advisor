@@ -3,15 +3,24 @@ services:
     image: maven:3.9.7-eclipse-temurin-21
     working_dir: /app
     command: >
-      sh -c "apt-get update >/dev/null
-      && apt-get install -y --no-install-recommends inotify-tools >/dev/null
-      && ./mvnw -B -ntp spring-boot:run &
+      sh -c "apt-get update >/dev/null 2>&1
+      && apt-get install -y --no-install-recommends inotify-tools >/dev/null 2>&1
+      || echo '[dev] inotify-tools unavailable; auto-compile watcher disabled';
+      chmod +x ./mvnw || true;
+      ./mvnw -B -ntp spring-boot:run &
       SPRING_PID=$$!;
       trap 'kill $$SPRING_PID 2>/dev/null' EXIT;
-      while inotifywait -q -r -e close_write,create,delete,move /app/src /app/pom.xml >/dev/null; do
-        echo '[dev] change detected, compiling...';
-        ./mvnw -B -ntp -DskipTests compile || true;
-      done"
+      if command -v inotifywait >/dev/null 2>&1; then
+        while inotifywait -r -e close_write,create,delete,move /app/src /app/pom.xml >/dev/null 2>&1; do
+          echo '[dev] change detected, compiling...';
+          ./mvnw -B -ntp -DskipTests compile || true;
+        done &
+        WATCH_PID=$$!;
+        wait $$SPRING_PID;
+        kill $$WATCH_PID 2>/dev/null || true;
+      else
+        wait $$SPRING_PID;
+      fi"
     volumes:
       - ./backend/localadvisor:/app
       - maven-cache:/root/.m2
