@@ -1,6 +1,6 @@
 # Diagrammes UML — LocalAdvisor
 
-Les diagrammes sont écrits en **PlantUML** (`.puml`), donc versionnables et modifiables en revue. Les PNG du 11/03/2025 sont conservés comme historique.
+Les diagrammes sont écrits en **PlantUML** (`.puml`), donc versionnables et modifiables en revue. Les anciens exports PNG (11/03/2025) ont été supprimés : les sources `.puml` sont la référence.
 
 ## Fichiers
 

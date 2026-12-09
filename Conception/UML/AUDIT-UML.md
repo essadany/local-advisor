@@ -4,15 +4,12 @@
 
 ---
 
-## 1. Livrables existants
+## 1. Livrables
 
-| Fichier | Type | Format | Problème principal |
-|---|---|---|---|
-| `use case diagram-2025-03-11-134228.png` | Cas d'utilisation | PNG | Non versionnable, non modifiable, non diffable |
-| `class diagram-2025-03-11-155413.png` | Classes | PNG | Idem ; aucun fichier source associé |
-| `sequence diagram-2025-03-11-134316.png` | Séquence | PNG | Un seul scénario, non identifiable |
-
-**Correction :** les sources `.puml` versionnées remplacent les PNG comme référence (voir `README.md`). Les anciens exports sont conservés temporairement comme historique.
+Les anciens exports PNG du 11/03/2025 (cas d'utilisation, classes, séquence) ont été supprimés le
+09/12/2026 : non versionnables, non modifiables et non diffables. La référence est désormais
+l'ensemble des sources `.puml` versionnées (voir `README.md`) : cas d'utilisation, classes et
+séquences courantes.
 
 ---
 
