@@ -33,7 +33,7 @@ Les volumes, NFR, budget et périmètre sont définis dans [`cadrage.md`](cadrag
 | Décision | Résout | Aggrave | Changer si |
 |---|---|---|---|
 | **Monolithe modulaire** par domaine | Déploiement simple, transactions ACID, coût cognitif faible | Frontières à maintenir par discipline | Une équipe par domaine a besoin de déployer indépendamment |
-| **Spring Boot 4.1.x** (pas 3.4, pas 4.2) | Versions supportées, correctifs sécurité, Java 21 | Migration Framework 7 / Jakarta EE 11 / Jackson 3 | 4.2 devient stable après 2-3 patchs, ou contrainte fournisseur |
+| **Spring Boot 4.1.x** (pas 3.4, pas 4.2) | Versions supportées, correctifs sécurité, Java 21/25 | Migration Framework 7 / Jakarta EE 11 / Jackson 3 | 4.2 devient stable après 2-3 patchs, ou contrainte fournisseur |
 | **PostgreSQL + Flyway** | Intégrité, schéma versionné, requêtes relationnelles | Migrations à écrire et tester | Volume/écriture dépassent une instance, ou besoin NoSQL réel |
 | **DTO + OpenAPI** aux frontières | Contrat stable, pas d'entités JPA exposées | Mapping supplémentaire | Jamais ; c'est la base d'un API maintenable |
 | **JWT en localStorage (Phase 1)** | Simplicité SPA + API | XSS peut voler le token | Passage en prod publique large → cookie HttpOnly/BFF ou OIDC/Keycloak si SSO/MFA |
@@ -372,7 +372,7 @@ Vue view
 
 ### 6.1 Pourquoi maintenant
 
-| Version | Sortie | Support OSS | État (nov. 2026) |
+| Version | Sortie | Support OSS | État (déc. 2026) |
 |---|---:|---:|---|
 | 3.4 | 30/11/2024 | 31/12/2025 | **EOL** — plus de correctifs sécurité gratuits |
 | 3.5 | 31/05/2025 | 30/06/2026 | EOL |

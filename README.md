@@ -38,9 +38,10 @@ LocalAdvisor permet de découvrir, partager et évaluer des lieux (restaurants, 
 
 - Inscription/connexion avec JWT
 - Ajout et recommandation de lieux
-- Recherche multicritères, carte interactive, favoris
+- Recherche multicritères et favoris
 - Système de notation/commentaires
-- Notifications sur les nouveaux avis
+
+> Carte interactive, notifications et modération sont hors périmètre (voir `docs/design/cadrage.md` §4).
 
 ---
 
@@ -62,7 +63,7 @@ sont accessibles sans jeton ; les écritures et les routes `users` exigent `Auth
 | GET / PUT / DELETE | `/api/v1/reviews/{id}` | Lire / modifier / supprimer |
 | GET / POST | `/api/v1/images` | Lister (`?placeId=` ou `?userId=`) / créer |
 | GET / DELETE | `/api/v1/images/{id}` | Lire / supprimer |
-| GET | `/api/v1/users` | Lister les utilisateurs |
+| GET | `/api/v1/users` | Lister les utilisateurs (actuel ; cible ADMIN/paginé) |
 | GET | `/api/v1/users/me` | Utilisateur connecté |
 | GET / PUT / DELETE | `/api/v1/users/{id}` | Lire / modifier / supprimer |
 | GET / POST | `/api/v1/users/{userId}/favorites` | Lister / ajouter un favori (`{ "placeId": 1 }`) |

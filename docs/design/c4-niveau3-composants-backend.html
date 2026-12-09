@@ -157,7 +157,7 @@
         <!-- Cross-cutting -->
         <rect x="470" y="500" width="610" height="165" rx="6" fill="rgba(120,53,15,0.18)" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="4,4"/>
         <text x="775" y="526" fill="white" font-size="11" font-weight="600" text-anchor="middle">Transverse / Exploitation (cible)</text>
-        <text x="560" y="552" fill="#94a3b8" font-size="8" text-anchor="middle">GlobalExceptionHandler RFC7807</text>
+        <text x="560" y="552" fill="#94a3b8" font-size="8" text-anchor="middle">GlobalExceptionHandler ApiError</text>
         <text x="560" y="568" fill="#94a3b8" font-size="8" text-anchor="middle">RequestId/MDC filter</text>
         <text x="560" y="584" fill="#94a3b8" font-size="8" text-anchor="middle">Logs JSON structurés</text>
         <text x="560" y="600" fill="#94a3b8" font-size="8" text-anchor="middle">Actuator health/info/prometheus</text>
@@ -204,7 +204,7 @@
     </div>
 
     <div class="cards">
-      <div class="card"><div class="card-header"><div class="card-dot cyan"></div><h3>Frontière API</h3></div><ul><li>• Controllers fins : HTTP/DTO/validation seulement</li><li>• Contrat `/api/v1`, DTO request/response, jamais entité JPA</li><li>• Pagination/tri bornés, erreurs ProblemDetail/RFC7807</li><li>• OpenAPI générée et alignée avec les DTO</li></ul></div>
+      <div class="card"><div class="card-header"><div class="card-dot cyan"></div><h3>Frontière API</h3></div><ul><li>• Controllers fins : HTTP/DTO/validation seulement</li><li>• Contrat `/api/v1`, DTO request/response, jamais entité JPA</li><li>• Pagination/tri bornés, erreurs normalisées ApiError</li><li>• OpenAPI générée et alignée avec les DTO</li></ul></div>
       <div class="card"><div class="card-header"><div class="card-dot rose"></div><h3>Sécurité</h3></div><ul><li>• JWT applicatif Phase 1 ; identité depuis SecurityContext</li><li>• Ownership/role checks en service + règles route</li><li>• 401/403/404 cohérents, anti-IDOR/BOLA</li><li>• Keycloak/OIDC optionnel si SSO/MFA/multi-apps</li></ul></div>
       <div class="card"><div class="card-header"><div class="card-dot violet"></div><h3>Données</h3></div><ul><li>• JPA/Flyway/PostgreSQL 16, migrations versionnées</li><li>• Contraintes uniques/FK/index, pas de `ddl-auto=update` cible</li><li>• Requêtes ciblées, pas de N+1, rating dérivé</li><li>• Testcontainers pour intégration réelle</li></ul></div>
       <div class="card"><div class="card-header"><div class="card-dot amber"></div><h3>Exploitation</h3></div><ul><li>• Actuator + Micrometer Prometheus, Grafana, Alertmanager</li><li>• Logs JSON + requestId/traceId, Loki optionnel</li><li>• GitLab CI/CD bloquante, Trivy/Gitleaks</li><li>• Docker Compose, Caddy/TLS, Oracle Always Free cible (A1 2 OCPU / 12 Go, 0 €)</li></ul></div>

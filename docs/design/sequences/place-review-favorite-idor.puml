@@ -21,7 +21,7 @@ database "PostgreSQL" as DB
 C -> SEC : POST /reviews\nAuthorization: Bearer JWT\n{placeId, rating, content}
 SEC -> SEC : valider JWT, charger SecurityContext(userId,role)
 alt JWT absent/invalide
-  SEC --> C : 401 ProblemDetail
+  SEC --> C : 401 ApiError
 else Authentifié
   SEC -> RC : request + principal
   RC -> RC : @Valid ReviewCreateDto (pas de userId client)
@@ -31,7 +31,7 @@ else Authentifié
   DB --> PR : Place?
   alt Place absente
     RS --> RC : NotFoundException
-    RC --> C : 404 ProblemDetail
+    RC --> C : 404 ApiError
   else Place trouvée
     RS -> RR : save(Review userId=principal, placeId,...)
     RR -> DB : INSERT review (FK non null, contraintes)
@@ -50,12 +50,12 @@ RR -> DB : SELECT review
 DB --> RR : Review?
 alt Review absente
   RS --> RC : NotFoundException
-  RC --> C : 404 ProblemDetail
+  RC --> C : 404 ApiError
 else Review existe
   RS -> RS : owner = review.userId == principal.userId\nadmin = hasRole(ADMIN)
   alt ni owner ni admin
     RS --> RC : ForbiddenException
-    RC --> C : 403 ProblemDetail
+    RC --> C : 403 ApiError
   else owner ou admin
     RS -> RR : delete(review)
     RR -> DB : DELETE review

@@ -1,5 +1,5 @@
 @startuml auth-login-register
-title Cible — Authentification (register/login) avec DTO + ProblemDetail
+title Cible — Authentification (register/login) avec DTO + ApiError
 autonumber
 skinparam shadowing false
 skinparam sequence {
@@ -21,7 +21,7 @@ database "PostgreSQL" as DB
 C -> AC : POST /auth/register\nRegisterRequest {name,email,password}
 AC -> AC : @Valid DTO
 alt DTO invalide
-  AC --> C : 400 ProblemDetail\n(type, title, status, detail, errors[])
+  AC --> C : 400 ApiError\n{status, code, message, path, retryable, timestamp}
 else DTO valide
   AC -> AS : register(request)
   AS -> UR : existsByEmail(email)
@@ -29,7 +29,7 @@ else DTO valide
   DB --> UR : false/true
   alt Email déjà utilisé
     AS --> AC : ConflictException
-    AC --> C : 409 ProblemDetail
+    AC --> C : 409 ApiError
   else Email disponible
     AS -> PE : encode(password)
     PE --> AS : hash BCrypt
@@ -52,7 +52,7 @@ UR -> DB : SELECT user
 DB --> UR : Optional<User>
 alt Identifiants invalides / user absent
   AS --> AC : UnauthorizedException
-  AC --> C : 401 ProblemDetail
+  AC --> C : 401 ApiError
 else OK
   AS -> PE : matches(raw, hash)
   PE --> AS : true

@@ -15,7 +15,7 @@ La configuration repose sur variables d'environnement, ce qui est positif. Mais 
 - **Dev** : logs lisibles, SQL debug optionnel localement uniquement.
 - **Test/CI** : Testcontainers, config isolée, pas de secrets réels.
 - **Prod** : `show-sql=false`, logs JSON, Actuator limité, erreurs sans fuite interne, HTTPS en frontal.
-- **Secrets** : jamais en dépôt ; `.env.example` avec placeholders non sensibles ; rotation JWT/DB documentée.
+- **Secrets** : jamais en dépôt ; `stack_my_settings.example` avec placeholders non sensibles ; rotation JWT/DB documentée.
 - **Fail-fast** : démarrage échoue si `DB_URL`, `DB_PASSWORD`, `JWT_SECRET` absents/invalides.
 
 ## Paramètres minimaux à externaliser

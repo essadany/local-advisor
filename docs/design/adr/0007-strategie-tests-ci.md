@@ -32,7 +32,7 @@ Règles :
 - Ajouter scripts frontend `lint:check` (sans `--fix`) et `test:unit:ci` (`vitest run`).
 - Ajouter Actuator/Flyway/Testcontainers selon les ADR correspondants.
 - Supprimer placeholders de test au profit de cas métier/sécurité.
-- Ajouter `.gitlab-ci.yml` et `.env.example`/`stack_my_settings.example` CI-safe.
+- Ajouter `.gitlab-ci.yml` et `stack_my_settings.example` CI-safe.
 
 ## Conséquences
 
