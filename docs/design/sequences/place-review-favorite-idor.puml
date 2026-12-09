@@ -1,0 +1,72 @@
+@startuml place-review-favorite-idor
+title Cible — Écritures protégées avec contrôle propriétaire (anti-IDOR/BOLA)
+autonumber
+skinparam shadowing false
+skinparam sequence {
+  ArrowColor #334155
+  LifeLineBorderColor #94A3B8
+  ParticipantBorderColor #334155
+  ParticipantBackgroundColor #F8FAFC
+}
+
+actor "Client SPA" as C
+participant "SecurityFilterChain\n+ JwtFilter" as SEC
+participant "ReviewController\n/api/v1/reviews" as RC
+participant "ReviewService" as RS
+participant "ReviewRepository" as RR
+participant "PlaceRepository" as PR
+database "PostgreSQL" as DB
+
+== POST /reviews (création) ==
+C -> SEC : POST /reviews\nAuthorization: Bearer JWT\n{placeId, rating, content}
+SEC -> SEC : valider JWT, charger SecurityContext(userId,role)
+alt JWT absent/invalide
+  SEC --> C : 401 ApiError
+else Authentifié
+  SEC -> RC : request + principal
+  RC -> RC : @Valid ReviewCreateDto (pas de userId client)
+  RC -> RS : create(principal.userId, dto)
+  RS -> PR : findById(dto.placeId)
+  PR -> DB : SELECT place
+  DB --> PR : Place?
+  alt Place absente
+    RS --> RC : NotFoundException
+    RC --> C : 404 ApiError
+  else Place trouvée
+    RS -> RR : save(Review userId=principal, placeId,...)
+    RR -> DB : INSERT review (FK non null, contraintes)
+    DB --> RR : Review
+    RS --> RC : ReviewResponseDto
+    RC --> C : 201 ReviewResponseDto
+  end
+end
+
+== PATCH/DELETE /reviews/{id} (propriété) ==
+C -> SEC : DELETE /reviews/{id}\nBearer JWT
+SEC -> RC : principal
+RC -> RS : delete(principal, id)
+RS -> RR : findById(id)
+RR -> DB : SELECT review
+DB --> RR : Review?
+alt Review absente
+  RS --> RC : NotFoundException
+  RC --> C : 404 ApiError
+else Review existe
+  RS -> RS : owner = review.userId == principal.userId\nadmin = hasRole(ADMIN)
+  alt ni owner ni admin
+    RS --> RC : ForbiddenException
+    RC --> C : 403 ApiError
+  else owner ou admin
+    RS -> RR : delete(review)
+    RR -> DB : DELETE review
+    RS --> RC : void
+    RC --> C : 204 No Content
+  end
+end
+
+note over RC,RS
+  Règle cible : identité depuis SecurityContext uniquement.
+  Jamais de userId dans body/path pour actions "moi-même".
+  Favoris cible : /users/me/favorites.
+end note
+@enduml
