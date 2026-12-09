@@ -103,7 +103,7 @@ migration Boot : un seul changement de variable à la fois.
 | UI | Tailwind CSS 4 | Déjà en place | — |
 | Tests unitaires | **Vitest 5** + Vue Test Utils | Aligné Vite 8 ; Node ≥ 22.12 | — |
 | Mock API | **MSW** | Tests réalistes sans backend | mocks manuels |
-| E2E | **Playwright** (ou Cypress déjà installé) | Parcours critiques, gratuit | Cypress |
+| E2E | **Playwright** | Parcours critiques, gratuit | Cypress (actuel, à migrer) |
 | Lint/format | ESLint flat config + Prettier | Déjà en place | — |
 | Runtime Node (Docker) | **Node 24 LTS** | Node 20 (image actuelle) est EOL depuis avril 2026 | Node 22 LTS |
 

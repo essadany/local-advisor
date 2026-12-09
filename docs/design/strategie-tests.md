@@ -10,7 +10,7 @@
 | Intégration backend | Spring Boot Test + Testcontainers PostgreSQL | API, sécurité, Flyway, contraintes DB | Oui endpoints critiques |
 | Unitaires frontend | Vitest, Vue Test Utils | stores, composables, composants | Oui |
 | Contrat | OpenAPI / MockMvc / schema checks | compatibilité API, enveloppe erreur | Oui si API change |
-| E2E | Cypress/Playwright | smoke parcours critiques | Critique |
+| E2E | Playwright (cible) ; Cypress actuel | smoke parcours critiques | Critique |
 
 ## 2. Cas minimum
 
