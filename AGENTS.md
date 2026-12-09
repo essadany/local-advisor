@@ -17,10 +17,13 @@ If a pattern requires a comment to explain, the pattern is wrong.
 
 | Layer | Choice | Rationale |
 |-------|--------|-----------|
-| Backend | Spring Boot 4.1.x (current 3.4.3 → target 4.1.3), Java 21, Maven | Supported OSS line, LTS Java, mature ecosystem |
-| Frontend | Vue 3, Vite, TypeScript, Pinia | Composition API for scale, Vite for speed, Pinia over Vuex |
+| Backend | Spring Boot 4.1.x (current 3.4.3 → target 4.1.3), Java 21 (current) → Java 25 LTS, Maven | Supported OSS line; migrate Boot first, then Java |
+| Frontend | Vue 3.5.x (3.6 only when stable), Vite 8.x, TypeScript, Pinia 4, Vue Router 5 | Composition API for scale, Vite for speed, Pinia over Vuex |
 | Database | PostgreSQL 16 | JSONB, CTE, robust GIS extensions if needed later |
 | Auth | JWT (stateless) | No session store, scales horizontally trivially |
+
+Current code: Boot 3.4.3, Java 21, Vue 3.5.13, Vite 6.2.2, Pinia 3, Vue Router 4. Migration order and
+prerequisites: `docs/design/architecture.md` §6.
 ---
 
 ## Code Review Standards

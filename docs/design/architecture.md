@@ -52,7 +52,7 @@ Les volumes, NFR, budget et périmètre sont définis dans [`cadrage.md`](cadrag
 
 | Besoin | Choix recommandé | Pourquoi | Alternative |
 |---|---|---|---|
-| Runtime | **Java 21 LTS** | Supporté par Boot 4, stable | Java 25 LTS (plus récent) |
+| Runtime | **Java 21 LTS** (Phase 0) → **Java 25 LTS** (Phase 0b) | Boot 4 supporte Java 17–27 ; migrer Boot d'abord, puis Java | Java 27 (non-LTS, exclu) |
 | Framework | **Spring Boot 4.1.x** | Support OSS jusqu'au 31/07/2027 | 4.2.x après stabilisation |
 | Build | **Maven Wrapper** (`./mvnw`) | Reproductible, déjà en place | Gradle |
 | Web | Spring Web MVC | Suffisant, mature | WebFlux (inutile ici) |
@@ -78,30 +78,38 @@ Les volumes, NFR, budget et périmètre sont définis dans [`cadrage.md`](cadrag
 | `spring-boot-starter-parent 3.4.3` | EOL OSS depuis 31/12/2025 | 4.1.x |
 | `jjwt 0.9.1` + `jaxb-api 2.3.1` | API obsolète (2018), dépendance legacy | jjwt 0.12.7 (3 artefacts) |
 | `springdoc 2.8.5` | Ligne 2.x pour Boot 3 | springdoc 3.x |
-| `lombok 1.18.30` | Ancien pour Java 21/25 | Version gérée par Boot ou dernière |
+| `lombok 1.18.30` | Java 25 exige ≥ 1.18.40 | 1.18.40+ (1.18.48 actuel) ; `annotationProcessorPaths` déjà présent |
 | `spring-dotenv` | Charge `.env` en prod | Dev uniquement ou supprimé |
 | `jakarta.validation-api` version explicite | Géré par Boot | Retirer la version |
 | `JShellConsole` dans `src/main` | Outil de dev packagé en prod | `src/test` ou outil séparé |
 | `spring-boot-starter-web` | Boot 4 modularise les starters | Vérifier `spring-boot-starter-webmvc` |
 
+**Java 25 (Phase 0b)** : Lombok ≥ 1.18.40 (1.18.48 actuel), Mockito ≥ 5.18, JaCoCo ≥ 0.8.14,
+images Docker `maven:*-eclipse-temurin-25` / `eclipse-temurin:25-jre`. Ne pas combiner avec la
+migration Boot : un seul changement de variable à la fois.
+
 ### 4.2 Frontend
 
 | Besoin | Choix recommandé | Pourquoi | Alternative |
 |---|---|---|---|
-| Framework | Vue 3.5 + `<script setup lang="ts">` | Déjà en place | — |
-| Build | Vite (dernière version compatible) | Rapide, standard | — |
-| Langage | TypeScript strict, pas de `any` | Sécurité de type | — |
-| État UI | Pinia (setup stores) | Déjà en place, simple | — |
+| Framework | **Vue 3.5.x** stable + `<script setup lang="ts">` | 3.6 encore en RC (déc. 2026) ; 3.5 maintenu | Vue 3.6 dès sa sortie stable |
+| Build | **Vite 8.x** | Vite 6.2.2 non supporté (seul 6.4 reçoit les correctifs) | Vite 7.3 si un plugin bloque |
+| Langage | TypeScript strict, pas de `any` ; TS 7.x (ou 5.9 si outillage bloquant) + vue-tsc 3 | Sécurité de type | — |
+| État UI | **Pinia 4** (setup stores) | Requiert Vue ≥ 3.5.11 et TS ≥ 5.6 | Pinia 3 tant que Vite 6 est conservé |
 | État serveur | **TanStack Query pour Vue** | Cache, pagination, invalidation, retries | Pinia bien structuré (sans cache maison) |
-| Routing | Vue Router + guards basés sur l'état réel | Déjà en place | — |
+| Routing | **Vue Router 5** + guards basés sur l'état réel | Requiert Vite ≥ 7.3 et Vue ≥ 3.5.34 | Vue Router 4 tant que Vite 6 est conservé |
 | HTTP | **openapi-typescript + openapi-fetch** | Types générés depuis OpenAPI, client unique | Wrapper `fetch` maison |
 | Formulaires | **vee-validate + zod** | Validation partagée, messages clairs | zod seul |
 | UI | Tailwind CSS 4 | Déjà en place | — |
-| Tests unitaires | Vitest + Vue Test Utils | Déjà en place | — |
+| Tests unitaires | **Vitest 5** + Vue Test Utils | Aligné Vite 8 ; Node ≥ 22.12 | — |
 | Mock API | **MSW** | Tests réalistes sans backend | mocks manuels |
 | E2E | **Playwright** (ou Cypress déjà installé) | Parcours critiques, gratuit | Cypress |
 | Lint/format | ESLint flat config + Prettier | Déjà en place | — |
-| Runtime Node (Docker) | **Node 22 ou 24 LTS** | Node 20 est EOL depuis avril 2026 | — |
+| Runtime Node (Docker) | **Node 24 LTS** | Node 20 (image actuelle) est EOL depuis avril 2026 | Node 22 LTS |
+
+**Ordre de migration frontend** (un seul lot dédié) : Node 24 → Vite 8 + `@vitejs/plugin-vue` 6 +
+Vitest 5 + vue-tsc 3 → Pinia 4 + Vue Router 5 → TypeScript 7. Ne pas monter Vue 3.6 (RC) en
+production ; `vue-router 5` exige Vite ≥ 7.3 et Vue ≥ 3.5.34.
 
 ### 4.3 Données
 
@@ -381,7 +389,9 @@ gratuitement pour cette branche.
 - **Spring Boot 4.1.3** (dernier patch 4.1.x) pour la production.
 - **Spring Boot 4.2.0** est la dernière version, mais sortie le 19 novembre 2026 : attendre 2-3
   patchs avant de l'adopter, sauf si une fonctionnalité précise le justifie.
-- **Java 21** reste valide (Boot 4 supporte Java 17 à 27). Java 25 LTS est une option.
+- **Java 21** pour la Phase 0 (migration Boot). Boot 4 supporte Java 17 à 27.
+- **Java 25 LTS** ensuite (Phase 0b) : support jusqu'en 2033, mais Lombok ≥ 1.18.40, Mockito ≥ 5.18,
+  JaCoCo ≥ 0.8.14 et images Docker Temurin 25. Ne pas viser Java 27 (non-LTS).
 
 ### 6.3 Impacts de la migration 3.4 → 4.1
 
@@ -393,14 +403,14 @@ gratuitement pour cette branche.
 | Jackson | 2 → 3 (selon stack) | Vérifier sérialisation, modules, springdoc |
 | springdoc | 2.x → 3.x | Utiliser 3.1.1/3.2.0 (Boot 4.1) ou 3.2.1 (Boot 4.2), tester Swagger UI |
 | jjwt | 0.9.1 → 0.12.7/0.13.0 | Réécrire `JwtUtil`, retirer `jaxb-api` |
-| Lombok | 1.18.30 → récent | Vérifier annotation processing Java 21 |
+| Lombok | 1.18.30 → 1.18.40+ | Java 25 ; `annotationProcessorPaths` déjà présent |
 | Tests | Boot Test 4 | Vérifier Mockito/AssertJ/Testcontainers |
 | Starters | Modularisation Boot 4 | Vérifier `spring-boot-starter-webmvc` |
 
 ### 6.4 Étapes de migration
 
 1. Créer une branche dédiée, geler les fonctionnalités.
-2. Mettre à jour le parent Boot et Java, lancer `./mvnw -B verify`.
+2. Mettre à jour le parent Boot vers 4.1.3 en restant sur Java 21, lancer `./mvnw -B verify`.
 3. Corriger les erreurs de compilation (Jakarta, Hibernate, Jackson).
 4. Migrer jjwt vers 0.12.7 et supprimer `jaxb-api`.
 5. Migrer springdoc vers 3.x et vérifier `/v3/api-docs`.
@@ -411,6 +421,13 @@ gratuitement pour cette branche.
 
 **Critère d'acceptation** : `./mvnw -B verify` vert, application démarre, login/CRUD fonctionnent,
 Swagger accessible, healthcheck OK, aucune régression fonctionnelle.
+
+### 6.5 Lots suivants (hors migration Boot)
+
+- **Phase 0b — Java 25 LTS** : bumper Lombok, Mockito/JaCoCo si nécessaire, passer les images
+  Docker en Temurin 25, puis relancer `./mvnw -B verify` et les tests d'intégration. Un commit dédié.
+- **Frontend** : Node 24 → Vite 8 + plugin-vue 6 + Vitest 5 + vue-tsc 3 → Pinia 4 + Vue Router 5
+  → TypeScript 7. Vérifier build, type-check et tests ; ne pas mélanger avec les changements métier.
 
 ---
 
@@ -547,5 +564,10 @@ Ne pas les ajouter avant qu'un chiffre le impose.
 - [Oracle Cloud Always Free Resources](https://docs.oracle.com/iaas/Content/FreeTier/resourceref.htm) — quotas à vérifier à l'inscription (2 OCPU / 12 Go, 200 Go, 20 Go objet, 10 To egress depuis juin 2026)
 - [Spring Boot support / EOL](https://endoflife.date/spring-boot)
 - [Spring Boot 4.2.0 release](https://spring.io/blog/2026/11/19/spring-boot-4-2-0-available-now/)
+- [Java SE support roadmap](https://www.oracle.com/java/technologies/java-se-support-roadmap.html)
+- [Lombok changelog](https://projectlombok.org/changelog)
+- [Vue releases](https://github.com/vuejs/core/releases)
+- [Vite releases](https://vite.dev/releases)
+- [Node.js releases](https://nodejs.org/en/about/previous-releases)
 - [springdoc-openapi compatibility](https://github.com/springdoc/springdoc-openapi)
 - [jjwt releases](https://github.com/jwtk/jjwt/releases)
