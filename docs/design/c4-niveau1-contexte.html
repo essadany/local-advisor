@@ -127,7 +127,7 @@
           <button class="toolbar-toggle" onclick="this.parentElement.classList.toggle('expanded')" title="Options d'export" aria-label="Options d'export">⋯</button>
         </div>
       </div>
-      <p class="subtitle">Qui utilise LocalAdvisor, et de quels systèmes externes dépend-il ? (un seul système, aucun dépendant externe à ce jour)</p>
+      <p class="subtitle">Qui utilise LocalAdvisor, et de quels systèmes externes dépend-il ? (source de lieux externe cible pour l'import initial, notifications futures)</p>
     </div>
 
     <div class="diagram-container">
@@ -179,7 +179,7 @@
         <rect x="410" y="250" width="220" height="140" rx="6" fill="rgba(6, 78, 59, 0.4)" stroke="#34d399" stroke-width="1.5"/>
         <text x="520" y="285" fill="white" font-size="14" font-weight="600" text-anchor="middle">LocalAdvisor</text>
         <text x="520" y="309" fill="#94a3b8" font-size="9" text-anchor="middle">Plateforme collaborative de lieux</text>
-        <text x="520" y="327" fill="#94a3b8" font-size="8" text-anchor="middle">Vue 3 · Spring Boot 3 · PostgreSQL</text>
+        <text x="520" y="327" fill="#94a3b8" font-size="8" text-anchor="middle">Vue 3 · Spring Boot 4.1 (cible) · PostgreSQL</text>
         <text x="520" y="344" fill="#94a3b8" font-size="8" text-anchor="middle">JWT stateless · API /api/v1</text>
         <text x="520" y="370" fill="#34d399" font-size="7" text-anchor="middle">SYSTÈME</text>
 
@@ -188,6 +188,16 @@
         <text x="880" y="307" fill="white" font-size="10" font-weight="600" text-anchor="middle">Service de notifications</text>
         <text x="880" y="323" fill="#fbbf24" font-size="8" text-anchor="middle">(futur)</text>
         <text x="880" y="341" fill="#94a3b8" font-size="8" text-anchor="middle">E-mail / push</text>
+
+        <!-- Source de lieux externe (import initial) -->
+        <line x1="800" y1="485" x2="662" y2="420" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrowhead)"/>
+        <text x="735" y="445" fill="#fbbf24" font-size="8" text-anchor="middle">import initial (10k)</text>
+
+        <rect x="800" y="440" width="160" height="90" rx="6" fill="rgba(120, 53, 15, 0.2)" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="4,4"/>
+        <text x="880" y="466" fill="white" font-size="10" font-weight="600" text-anchor="middle">Source de lieux</text>
+        <text x="880" y="482" fill="#fbbf24" font-size="8" text-anchor="middle">(cible, externe)</text>
+        <text x="880" y="500" fill="#94a3b8" font-size="8" text-anchor="middle">OSM / GeoNames / CSV</text>
+        <text x="880" y="516" fill="#94a3b8" font-size="8" text-anchor="middle">API ou fichier</text>
 
         <!-- Légende -->
         <text x="50" y="560" fill="white" font-size="10" font-weight="600">Légende</text>
@@ -224,10 +234,13 @@
           <h3>Périmètre du système</h3>
         </div>
         <ul>
-          <li>• SPA Vue 3 + API REST Spring Boot</li>
+          <li>• SPA Vue 3 + API REST Spring Boot (cible 4.1)</li>
           <li>• PostgreSQL 16 (conteneur)</li>
           <li>• Authentification JWT stateless</li>
-          <li>• Aucun système externe requis aujourd'hui</li>
+          <li>• Source de lieux externe (OSM/GeoNames/CSV) pour l'import initial 10k</li>
+          <li>• CI/CD cible : GitLab CI/CD</li>
+          <li>• Observabilité cible : Prometheus/Grafana</li>
+          <li>• Notifications e-mail/push : futures</li>
         </ul>
       </div>
 
@@ -246,7 +259,7 @@
     </div>
 
     <p class="footer">
-      LocalAdvisor • C4 niveau 1 (contexte) • source : code backend + frontend • voir docs/design/cadrage.md
+      LocalAdvisor • C4 niveau 1 (contexte) • source : code backend + frontend • voir docs/design/cadrage.md et architecture.md
     </p>
   </div>
 

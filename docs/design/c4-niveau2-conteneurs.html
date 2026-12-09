@@ -127,11 +127,11 @@
           <button class="toolbar-toggle" onclick="this.parentElement.classList.toggle('expanded')" title="Options d'export" aria-label="Options d'export">⋯</button>
         </div>
       </div>
-      <p class="subtitle">Les unités déployables : une SPA, une API REST et une base de données, orchestrées par Docker Compose.</p>
+      <p class="subtitle">Conteneurs actuels (traits pleins) et cible (pointillés) : SPA, API, base de données, import de lieux, edge/TLS, CI/CD et observabilité. Orchestration Docker Compose ; cible Oracle Cloud Always Free (A1 2 OCPU / 12 Go + 2 AMD micro, 0 €).</p>
     </div>
 
     <div class="diagram-container">
-      <svg viewBox="0 0 1000 740" role="img" aria-label="Diagramme C4 niveau 2 — conteneurs de LocalAdvisor">
+      <svg viewBox="0 0 1000 660" role="img" aria-label="Diagramme C4 niveau 2 — conteneurs de LocalAdvisor">
         <defs>
           <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
             <polygon points="0 0, 10 3.5, 0 7" fill="#64748b" />
@@ -144,78 +144,118 @@
         <rect width="100%" height="100%" fill="url(#grid)" />
 
         <!-- Flèches (dessinées avant les boîtes) -->
-        <line x1="200" y1="325" x2="258" y2="325" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#arrowhead)"/>
-        <text x="229" y="315" fill="#94a3b8" font-size="8" text-anchor="middle">HTTPS :4173</text>
+        <line x1="180" y1="205" x2="208" y2="205" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        <text x="194" y="195" fill="#94a3b8" font-size="8" text-anchor="middle">HTTPS</text>
 
-        <line x1="460" y1="325" x2="538" y2="325" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#arrowhead)"/>
-        <text x="499" y="309" fill="#94a3b8" font-size="8" text-anchor="middle">REST /api/v1</text>
-        <text x="499" y="345" fill="#94a3b8" font-size="8" text-anchor="middle">JSON + JWT</text>
+        <line x1="370" y1="205" x2="428" y2="205" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        <text x="399" y="195" fill="#94a3b8" font-size="8" text-anchor="middle">static / TLS</text>
 
-        <line x1="750" y1="325" x2="818" y2="325" stroke="#a78bfa" stroke-width="1.5" marker-end="url(#arrowhead)"/>
-        <text x="784" y="315" fill="#94a3b8" font-size="7.5" text-anchor="middle">JDBC :5432</text>
+        <line x1="610" y1="195" x2="638" y2="195" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        <text x="624" y="185" fill="#94a3b8" font-size="7.5" text-anchor="middle">/api/v1</text>
 
-        <path d="M 700 420 L 760 520 Q 770 540 800 540 L 808 540" fill="none" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrowhead)"/>
-        <text x="760" y="500" fill="#fbbf24" font-size="8" text-anchor="middle">upload (futur)</text>
+        <line x1="790" y1="330" x2="790" y2="358" stroke="#a78bfa" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        <text x="800" y="348" fill="#94a3b8" font-size="7.5" text-anchor="start">JDBC :5432</text>
+
+        <path d="M 540 500 L 540 475 L 620 475 L 620 332 L 638 330" fill="none" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrowhead)"/>
+        <text x="610" y="420" fill="#fbbf24" font-size="8" text-anchor="end">import batch (10k)</text>
+
+        <path d="M 940 280 L 980 300 L 980 498" fill="none" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrowhead)"/>
+        <text x="880" y="478" fill="#fbbf24" font-size="8" text-anchor="middle">upload (futur)</text>
+
+        <line x1="190" y1="375" x2="398" y2="375" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrowhead)"/>
+        <text x="294" y="365" fill="#fbbf24" font-size="8" text-anchor="middle">build / deploy</text>
 
         <!-- Personne -->
-        <rect x="40" y="280" width="160" height="90" rx="6" fill="rgba(30, 41, 59, 0.5)" stroke="#94a3b8" stroke-width="1.5"/>
-        <text x="120" y="308" fill="white" font-size="11" font-weight="600" text-anchor="middle">Navigateur web</text>
-        <text x="120" y="326" fill="#94a3b8" font-size="8" text-anchor="middle">Visiteur /</text>
-        <text x="120" y="340" fill="#94a3b8" font-size="8" text-anchor="middle">Utilisateur inscrit</text>
-        <text x="120" y="360" fill="#94a3b8" font-size="7" text-anchor="middle">PERSONNE</text>
+        <rect x="30" y="160" width="150" height="90" rx="6" fill="rgba(30, 41, 59, 0.5)" stroke="#94a3b8" stroke-width="1.5"/>
+        <text x="105" y="188" fill="white" font-size="11" font-weight="600" text-anchor="middle">Navigateur web</text>
+        <text x="105" y="206" fill="#94a3b8" font-size="8" text-anchor="middle">Visiteur /</text>
+        <text x="105" y="220" fill="#94a3b8" font-size="8" text-anchor="middle">Utilisateur inscrit</text>
+        <text x="105" y="240" fill="#94a3b8" font-size="7" text-anchor="middle">PERSONNE</text>
+
+        <!-- Edge / TLS cible -->
+        <rect x="210" y="155" width="160" height="100" rx="6" fill="rgba(120, 53, 15, 0.2)" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="4,4"/>
+        <text x="290" y="182" fill="white" font-size="10" font-weight="600" text-anchor="middle">Edge / TLS</text>
+        <text x="290" y="198" fill="#fbbf24" font-size="8" text-anchor="middle">Cloudflare + Caddy</text>
+        <text x="290" y="214" fill="#94a3b8" font-size="8" text-anchor="middle">DNS · CDN · HTTPS</text>
+        <text x="290" y="238" fill="#fbbf24" font-size="7" text-anchor="middle">CIBLE</text>
 
         <!-- Frontière Docker Compose -->
-        <rect x="230" y="170" width="740" height="310" rx="12" fill="rgba(251, 191, 36, 0.04)" stroke="#fbbf24" stroke-width="1" stroke-dasharray="8,4"/>
-        <text x="242" y="188" fill="#fbbf24" font-size="10" font-weight="600">Docker Compose — environnement local</text>
+        <rect x="400" y="70" width="570" height="400" rx="12" fill="rgba(251, 191, 36, 0.04)" stroke="#fbbf24" stroke-width="1" stroke-dasharray="8,4"/>
+        <text x="412" y="88" fill="#fbbf24" font-size="9" font-weight="600">Docker Compose — local (cible : Oracle Always Free 2 OCPU / 12 Go)</text>
 
         <!-- SPA -->
-        <rect x="260" y="250" width="200" height="150" rx="6" fill="rgba(8, 51, 68, 0.4)" stroke="#22d3ee" stroke-width="1.5"/>
-        <text x="360" y="280" fill="white" font-size="12" font-weight="600" text-anchor="middle">SPA LocalAdvisor</text>
-        <text x="360" y="300" fill="#94a3b8" font-size="8" text-anchor="middle">Vue 3 + Vite + TypeScript</text>
-        <text x="360" y="316" fill="#94a3b8" font-size="8" text-anchor="middle">Pinia · Vue Router</text>
-        <text x="360" y="332" fill="#94a3b8" font-size="8" text-anchor="middle">nginx :4173</text>
-        <text x="360" y="348" fill="#94a3b8" font-size="8" text-anchor="middle">proxy /api → backend</text>
-        <text x="360" y="376" fill="#22d3ee" font-size="7" text-anchor="middle">CONTENEUR</text>
+        <rect x="430" y="120" width="180" height="150" rx="6" fill="rgba(8, 51, 68, 0.4)" stroke="#22d3ee" stroke-width="1.5"/>
+        <text x="520" y="150" fill="white" font-size="12" font-weight="600" text-anchor="middle">SPA LocalAdvisor</text>
+        <text x="520" y="170" fill="#94a3b8" font-size="8" text-anchor="middle">Vue 3 + Vite + TypeScript</text>
+        <text x="520" y="186" fill="#94a3b8" font-size="8" text-anchor="middle">Pinia · Vue Router</text>
+        <text x="520" y="202" fill="#94a3b8" font-size="8" text-anchor="middle">nginx :4173</text>
+        <text x="520" y="218" fill="#94a3b8" font-size="8" text-anchor="middle">proxy /api → backend</text>
+        <text x="520" y="246" fill="#22d3ee" font-size="7" text-anchor="middle">CONTENEUR</text>
 
         <!-- API -->
-        <rect x="540" y="230" width="210" height="190" rx="6" fill="rgba(6, 78, 59, 0.4)" stroke="#34d399" stroke-width="1.5"/>
-        <text x="645" y="262" fill="white" font-size="12" font-weight="600" text-anchor="middle">API REST LocalAdvisor</text>
-        <text x="645" y="282" fill="#94a3b8" font-size="8" text-anchor="middle">Spring Boot 3 · Java 21</text>
-        <text x="645" y="298" fill="#94a3b8" font-size="8" text-anchor="middle">Spring Security + JWT</text>
-        <text x="645" y="314" fill="#94a3b8" font-size="8" text-anchor="middle">Spring Data JPA / Hibernate</text>
-        <text x="645" y="330" fill="#94a3b8" font-size="8" text-anchor="middle">Maven · port 8080</text>
-        <text x="645" y="380" fill="#34d399" font-size="7" text-anchor="middle">CONTENEUR</text>
+        <rect x="640" y="90" width="300" height="240" rx="6" fill="rgba(6, 78, 59, 0.4)" stroke="#34d399" stroke-width="1.5"/>
+        <text x="790" y="118" fill="white" font-size="12" font-weight="600" text-anchor="middle">API REST LocalAdvisor</text>
+        <text x="790" y="138" fill="#94a3b8" font-size="8" text-anchor="middle">Spring Boot 4.1 (cible) · Java 21 → 25</text>
+        <text x="790" y="154" fill="#94a3b8" font-size="8" text-anchor="middle">Spring Security + JWT</text>
+        <text x="790" y="170" fill="#94a3b8" font-size="8" text-anchor="middle">Modules: auth · user · category</text>
+        <text x="790" y="186" fill="#94a3b8" font-size="8" text-anchor="middle">place · review · favorite · image</text>
+        <text x="790" y="202" fill="#94a3b8" font-size="8" text-anchor="middle">JPA / Flyway · Actuator</text>
+        <text x="790" y="218" fill="#94a3b8" font-size="8" text-anchor="middle">Maven · port 8080</text>
+        <text x="790" y="234" fill="#94a3b8" font-size="8" text-anchor="middle">DTO + OpenAPI · validation</text>
+        <text x="790" y="250" fill="#94a3b8" font-size="8" text-anchor="middle">Logs JSON · requestId</text>
+        <text x="790" y="285" fill="#34d399" font-size="7" text-anchor="middle">CONTENEUR</text>
 
         <!-- PostgreSQL -->
-        <rect x="820" y="280" width="150" height="110" rx="6" fill="rgba(76, 29, 149, 0.4)" stroke="#a78bfa" stroke-width="1.5"/>
-        <text x="895" y="310" fill="white" font-size="11" font-weight="600" text-anchor="middle">PostgreSQL 16</text>
-        <text x="895" y="330" fill="#94a3b8" font-size="8" text-anchor="middle">volume dbdata</text>
-        <text x="895" y="346" fill="#94a3b8" font-size="8" text-anchor="middle">:5432</text>
-        <text x="895" y="370" fill="#a78bfa" font-size="7" text-anchor="middle">CONTENEUR</text>
+        <rect x="640" y="360" width="300" height="90" rx="6" fill="rgba(76, 29, 149, 0.4)" stroke="#a78bfa" stroke-width="1.5"/>
+        <text x="790" y="388" fill="white" font-size="11" font-weight="600" text-anchor="middle">PostgreSQL 16</text>
+        <text x="790" y="406" fill="#94a3b8" font-size="8" text-anchor="middle">volume dbdata · Flyway</text>
+        <text x="790" y="422" fill="#94a3b8" font-size="8" text-anchor="middle">:5432 · contraintes/index</text>
+        <text x="790" y="442" fill="#a78bfa" font-size="7" text-anchor="middle">CONTENEUR</text>
+
+        <!-- Source de lieux (externe, import initial) -->
+        <rect x="430" y="500" width="220" height="90" rx="6" fill="rgba(120, 53, 15, 0.2)" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="4,4"/>
+        <text x="540" y="526" fill="white" font-size="10" font-weight="600" text-anchor="middle">Import batch (10k)</text>
+        <text x="540" y="544" fill="#94a3b8" font-size="8" text-anchor="middle">OSM / GeoNames / CSV</text>
+        <text x="540" y="560" fill="#94a3b8" font-size="8" text-anchor="middle">idempotent · dédupliqué</text>
+        <text x="540" y="580" fill="#fbbf24" font-size="7" text-anchor="middle">EXTERNE / CIBLE</text>
 
         <!-- Stockage futur -->
-        <rect x="810" y="540" width="160" height="85" rx="6" fill="rgba(120, 53, 15, 0.2)" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="4,4"/>
-        <text x="890" y="566" fill="white" font-size="10" font-weight="600" text-anchor="middle">Stockage objet</text>
-        <text x="890" y="582" fill="#fbbf24" font-size="8" text-anchor="middle">(futur)</text>
-        <text x="890" y="600" fill="#94a3b8" font-size="8" text-anchor="middle">S3 / MinIO</text>
-        <text x="890" y="616" fill="#94a3b8" font-size="8" text-anchor="middle">aujourd'hui : URL seule</text>
+        <rect x="780" y="500" width="200" height="90" rx="6" fill="rgba(120, 53, 15, 0.2)" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="4,4"/>
+        <text x="880" y="526" fill="white" font-size="10" font-weight="600" text-anchor="middle">Stockage objet (futur)</text>
+        <text x="880" y="544" fill="#94a3b8" font-size="8" text-anchor="middle">S3 / MinIO + CDN</text>
+        <text x="880" y="560" fill="#94a3b8" font-size="8" text-anchor="middle">URL pré-signées</text>
+        <text x="880" y="580" fill="#94a3b8" font-size="8" text-anchor="middle">aujourd'hui : URL validée</text>
+
+        <!-- CI/CD cible -->
+        <rect x="30" y="330" width="160" height="90" rx="6" fill="rgba(120, 53, 15, 0.2)" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="4,4"/>
+        <text x="110" y="356" fill="white" font-size="10" font-weight="600" text-anchor="middle">CI/CD (cible)</text>
+        <text x="110" y="374" fill="#94a3b8" font-size="8" text-anchor="middle">GitLab CI/CD + Registry</text>
+        <text x="110" y="390" fill="#94a3b8" font-size="8" text-anchor="middle">tests · build · deploy</text>
+        <text x="110" y="410" fill="#fbbf24" font-size="7" text-anchor="middle">OUTILLAGE</text>
+
+        <!-- Observabilité cible -->
+        <rect x="30" y="460" width="160" height="90" rx="6" fill="rgba(120, 53, 15, 0.2)" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="4,4"/>
+        <text x="110" y="486" fill="white" font-size="10" font-weight="600" text-anchor="middle">Observabilité (cible)</text>
+        <text x="110" y="504" fill="#94a3b8" font-size="8" text-anchor="middle">Prometheus · Grafana</text>
+        <text x="110" y="520" fill="#94a3b8" font-size="8" text-anchor="middle">Loki · Alertmanager · OTel</text>
+        <text x="110" y="540" fill="#fbbf24" font-size="7" text-anchor="middle">OUTILLAGE</text>
 
         <!-- Légende -->
-        <text x="40" y="670" fill="white" font-size="10" font-weight="600">Légende</text>
-        <rect x="40" y="682" width="16" height="10" rx="2" fill="rgba(30, 41, 59, 0.5)" stroke="#94a3b8" stroke-width="1"/>
-        <text x="64" y="690" fill="#94a3b8" font-size="8">Personne</text>
-        <rect x="150" y="682" width="16" height="10" rx="2" fill="rgba(8, 51, 68, 0.4)" stroke="#22d3ee" stroke-width="1"/>
-        <text x="174" y="690" fill="#94a3b8" font-size="8">Conteneur frontend</text>
-        <rect x="310" y="682" width="16" height="10" rx="2" fill="rgba(6, 78, 59, 0.4)" stroke="#34d399" stroke-width="1"/>
-        <text x="334" y="690" fill="#94a3b8" font-size="8">Conteneur backend</text>
-        <rect x="470" y="682" width="16" height="10" rx="2" fill="rgba(76, 29, 149, 0.4)" stroke="#a78bfa" stroke-width="1"/>
-        <text x="494" y="690" fill="#94a3b8" font-size="8">Base de données</text>
-        <rect x="610" y="682" width="16" height="10" rx="2" fill="rgba(120, 53, 15, 0.2)" stroke="#fbbf24" stroke-width="1" stroke-dasharray="3,3"/>
-        <text x="634" y="690" fill="#94a3b8" font-size="8">Conteneur futur</text>
-        <line x1="750" y1="687" x2="770" y2="687" stroke="#64748b" stroke-width="1.5"/>
-        <text x="778" y="690" fill="#94a3b8" font-size="8">Flux actuel</text>
-        <line x1="870" y1="687" x2="890" y2="687" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4,3"/>
-        <text x="898" y="690" fill="#94a3b8" font-size="8">Flux futur</text>
+        <text x="30" y="620" fill="white" font-size="10" font-weight="600">Légende</text>
+        <rect x="30" y="632" width="16" height="10" rx="2" fill="rgba(30, 41, 59, 0.5)" stroke="#94a3b8" stroke-width="1"/>
+        <text x="54" y="640" fill="#94a3b8" font-size="8">Personne</text>
+        <rect x="140" y="632" width="16" height="10" rx="2" fill="rgba(8, 51, 68, 0.4)" stroke="#22d3ee" stroke-width="1"/>
+        <text x="164" y="640" fill="#94a3b8" font-size="8">Conteneur frontend</text>
+        <rect x="300" y="632" width="16" height="10" rx="2" fill="rgba(6, 78, 59, 0.4)" stroke="#34d399" stroke-width="1"/>
+        <text x="324" y="640" fill="#94a3b8" font-size="8">Conteneur backend</text>
+        <rect x="460" y="632" width="16" height="10" rx="2" fill="rgba(76, 29, 149, 0.4)" stroke="#a78bfa" stroke-width="1"/>
+        <text x="484" y="640" fill="#94a3b8" font-size="8">Base de données</text>
+        <rect x="600" y="632" width="16" height="10" rx="2" fill="rgba(120, 53, 15, 0.2)" stroke="#fbbf24" stroke-width="1" stroke-dasharray="3,3"/>
+        <text x="624" y="640" fill="#94a3b8" font-size="8">Cible / futur</text>
+        <line x1="740" y1="637" x2="760" y2="637" stroke="#64748b" stroke-width="1.5"/>
+        <text x="768" y="640" fill="#94a3b8" font-size="8">Flux actuel</text>
+        <line x1="860" y1="637" x2="880" y2="637" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4,3"/>
+        <text x="888" y="640" fill="#94a3b8" font-size="8">Flux cible</text>
       </svg>
     </div>
 
@@ -227,9 +267,11 @@
         </div>
         <ul>
           <li>• SPA Vue 3 servie par nginx (:4173)</li>
-          <li>• API REST Spring Boot (:8080)</li>
-          <li>• PostgreSQL 16 (:5432, volume dbdata)</li>
-          <li>• Orchestration : docker compose</li>
+          <li>• API REST Spring Boot 4.1 (cible), monolithe modulaire (7 modules)</li>
+          <li>• PostgreSQL 16 (:5432, volume dbdata, Flyway)</li>
+          <li>• Edge cible : Cloudflare + Caddy (TLS, proxy)</li>
+          <li>• Import batch 10k : API/CSV idempotent</li>
+          <li>• Orchestration : Docker Compose + healthchecks</li>
         </ul>
       </div>
 
@@ -239,29 +281,33 @@
           <h3>Flux et sécurité</h3>
         </div>
         <ul>
-          <li>• HTTPS navigateur → SPA</li>
-          <li>• SPA → API en JSON, via nginx `/api`</li>
-          <li>• Écritures : `Authorization: Bearer &lt;JWT&gt;`</li>
-          <li>• GET publics : places, categories, reviews, images</li>
+          <li>• HTTPS navigateur → edge → SPA (statique)</li>
+          <li>• SPA → API JSON via proxy `/api/v1`</li>
+          <li>• Écritures : `Authorization: Bearer &lt;JWT&gt;` + authz propriétaire/rôle</li>
+          <li>• Rate limiting login/register (cible)</li>
+          <li>• Probes Actuator limitées en prod</li>
         </ul>
       </div>
 
       <div class="card">
         <div class="card-header">
           <div class="card-dot amber"></div>
-          <h3>Décisions et limites</h3>
+          <h3>Exploitation et limites</h3>
         </div>
         <ul>
-          <li>• Monolithe Spring Boot assumé (pas de microservices)</li>
-          <li>• Ni cache, ni file de messages (volume faible)</li>
-          <li>• Images : URL en base, pas de stockage objet</li>
-          <li>• `ddl-auto=update`, migrations à introduire</li>
+          <li>• CI/CD : GitLab CI/CD + GitLab Container Registry (runner sur micros AMD)</li>
+          <li>• Observabilité : Actuator, Prometheus, Grafana, Alertmanager (micros AMD ; Loki optionnel)</li>
+          <li>• Hébergement cible : Oracle Always Free (A1 2 OCPU / 12 Go), 0 €, pas de VPS payant dans l'objectif</li>
+          <li>• Quotas : 200 Go block, 20 Go objet, 10 To egress, LB 10 Mbps, région home unique</li>
+          <li>• Monolithe modulaire, chemin de scalabilité §4.6 (palier 1 max dans le gratuit)</li>
+          <li>• Pas de cache/queue/sharding prématuré</li>
+          <li>• Images : URL validée aujourd'hui ; Oracle Object Storage 20 Go / MinIO cible</li>
         </ul>
       </div>
     </div>
 
     <p class="footer">
-      LocalAdvisor • C4 niveau 2 (conteneurs) • source : docker-compose.yml, Dockerfiles, nginx.conf, code • voir docs/design/cadrage.md
+      LocalAdvisor • C4 niveau 2 (conteneurs) • source : docker-compose.yml, Dockerfiles, nginx.conf, code • voir docs/design/cadrage.md et architecture.md
     </p>
   </div>
 

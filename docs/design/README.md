@@ -1,30 +1,41 @@
 # Conception — LocalAdvisor
 
-Ce dossier contient les artefacts de conception à maintenir **avant** et **pendant** le codage.
-Ils sont la référence en revue : si le code diverge, on met à jour le document dans le même PR.
+Références de conception à maintenir avec le code : toute divergence se corrige dans le même PR.
 
 ## Ordre de lecture
 
-1. `cadrage.md` — exigences fonctionnelles, non fonctionnelles, hors périmètre et hypothèses.
-2. `c4-niveau1-contexte.html` — qui utilise le système, et de quoi il dépend.
-3. `c4-niveau2-conteneurs.html` — les unités déployables (SPA, API, base) et leurs flux.
-4. `../../Conception/UML/AUDIT-UML.md` — écarts constatés entre les anciens diagrammes et le code.
-5. `../../Conception/UML/*.puml` — cas d'utilisation, classes et séquences (source versionnable).
+1. `cadrage.md` — exigences, NFR et périmètre.
+2. `architecture.md` — stack cible, migration Spring Boot et déploiement.
+3. `c4-niveau1-contexte.html` — système, acteurs, dépendances.
+4. `c4-niveau2-conteneurs.html` — SPA, API, DB, observabilité/probes cibles.
+5. `c4-niveau3-composants-backend.html` — composants internes API (web, sécurité, domaine, persistance, transverse).
+6. `sequences/` — séquences cibles (auth, écritures protégées/IDOR ; sources PlantUML).
+7. `adr/` — décisions structurantes (ADR 0001–0010).
+8. `contrat-api.md` — DTO, autorisation, pagination et erreurs.
+9. `securite.md` — menaces et checklist PR.
+10. `strategie-tests.md` — tests et CI.
+11. `observabilite-exploitation.md` — probes, logs, métriques et runbook.
+12. `../../Conception/UML/AUDIT-UML.md` — écarts diagrammes/code.
+13. `../../Conception/UML/*.puml` — sources UML versionnables.
 
-## Ouvrir les diagrammes C4
+## État des décisions
 
-Les fichiers HTML sont autonomes (CSS + SVG inline). Ouvrir directement dans un navigateur :
+| ADR | Statut | Note |
+|---|---|---|
+| 0001 Architecture monolithique modulaire | Accepté | Cible stable à petite échelle |
+| 0002 Auth JWT stateless | Accepté (réserves) | Rotation/révocation à cadrer |
+| 0003 Autorisation & propriété | Proposé, bloquant Phase 1 | IDOR/BOLA à fermer avant features |
+| 0004 PostgreSQL & migrations | Proposé, bloquant Phase 1 | Flyway + contraintes/index |
+| 0005 Contrat API & DTO | Proposé, bloquant Phase 1 | DTO, pagination, OpenAPI |
+| 0006 Observabilité & exploitation | Proposé, bloquant Phase 1 | Actuator + probes + logs |
+| 0007 Stratégie tests & CI | Proposé, bloquant Phase 1 | CI bloquante + Testcontainers |
+| 0008 Gestion images | Proposé | URL validées court terme |
+| 0009 Config/secrets/profils | Proposé, bloquant Phase 1 | profils + fail-fast |
+| 0010 Frontend architecture/qualité | Proposé | refactor progressif |
 
-```bash
-xdg-open docs/design/c4-niveau1-contexte.html
-xdg-open docs/design/c4-niveau2-conteneurs.html
-```
+## Mise à jour
 
-Les boutons `⋯` permettent d'exporter en PNG ou PDF.
-
-## Règle de maintien
-
-- Toute nouvelle fonctionnalité commence par une mise à jour de `cadrage.md` (périmètre + hypothèses).
-- Tout changement de conteneur (ex. ajout d'un stockage d'images) met à jour le C4 niveau 2.
-- Tout changement du modèle de données met à jour `diagramme-classes.puml`.
-- Aucun diagramme ne doit être livré uniquement en image : la source texte est obligatoire.
+- Fonctionnalité : cadrage ; décision structurante : ADR.
+- API : contrat + OpenAPI ; conteneurs : C4 niveau 2.
+- Modèle : UML classes + migration Flyway.
+- Toujours versionner la source texte des diagrammes.

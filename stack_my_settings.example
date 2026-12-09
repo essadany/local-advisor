@@ -1,0 +1,6 @@
+# CI-safe example. Copy to stack_my_settings and replace placeholders locally.
+POSTGRES_DB=localadvisor
+POSTGRES_USER=postgres
+DB_PASSWORD=change_me
+DB_URL=jdbc:postgresql://postgres-db:5432/localadvisor
+JWT_SECRET=change_me_at_least_32_characters_long
