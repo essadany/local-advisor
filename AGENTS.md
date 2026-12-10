@@ -18,12 +18,13 @@ If a pattern requires a comment to explain, the pattern is wrong.
 | Layer | Choice | Rationale |
 |-------|--------|-----------|
 | Backend | Spring Boot 4.1.x, Java 25 LTS, Maven | Supported OSS line |
-| Frontend | Vue 3.5.x (3.6 only when stable), Vite 8.x, TypeScript, Pinia 4, Vue Router 5 | Composition API for scale, Vite for speed, Pinia over Vuex |
+| Frontend | Vue 3.5.x (3.6 only when stable), Vite 8.x, TypeScript 6.0.x, Vitest 5, Pinia 4, Vue Router 5 | Composition API for scale, Vite for speed, Pinia over Vuex |
 | Database | PostgreSQL 16 | JSONB, CTE, robust GIS extensions if needed later |
 | Auth | JWT (stateless) | No session store, scales horizontally trivially |
 
-Current code: Boot 4.1.3, Java 25, Vue 3.5.13, Vite 6.2.2, Pinia 3, Vue Router 4. Remaining frontend
-migration and prerequisites: `docs/design/architecture.md` §6.
+Current code: Boot 4.1.3, Java 25, Vue 3.5.x, Vite 8, TypeScript 6.0.x, Vitest 5, Pinia 4, Vue Router 5.
+Remaining: Playwright E2E (from Cypress) + ADR 0010 quality items; TS 7 blocked by tooling. See
+`docs/design/architecture.md` §6.
 ---
 
 ## Code Review Standards

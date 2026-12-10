@@ -103,7 +103,7 @@ migration Boot : un seul changement de variable à la fois.
 | UI | Tailwind CSS 4 | Déjà en place | — |
 | Tests unitaires | **Vitest 5** + Vue Test Utils | Aligné Vite 8 ; Node ≥ 22.12 | — |
 | Mock API | **MSW** | Tests réalistes sans backend | mocks manuels |
-| E2E | **Playwright** | Parcours critiques, gratuit | Cypress (actuel, à migrer) |
+| E2E | **Playwright** | Parcours critiques, gratuit | Cypress (actuel ; migration = lot dédié) |
 | Lint/format | ESLint flat config + Prettier | Déjà en place | — |
 | Runtime Node (Docker) | **Node 24 LTS** | Node 20 EOL depuis avril 2026 ; image `node:24-alpine` | Node 22 LTS |
 
@@ -426,8 +426,10 @@ Swagger accessible, healthcheck OK, aucune régression fonctionnelle.
 
 - **Phase 0b — Java 25 LTS** : bumper Lombok, Mockito/JaCoCo si nécessaire, passer les images
   Docker en Temurin 25, puis relancer `./mvnw -B verify` et les tests d'intégration. Un commit dédié.
-- **Frontend** : Node 24 → Vite 8 + plugin-vue 6 + Vitest 5 + vue-tsc 3 → Pinia 4 + Vue Router 5
-  → TypeScript 7. Vérifier build, type-check et tests ; ne pas mélanger avec les changements métier.
+- **Frontend (fait, sauf TS 7)** : Node 24 → Vite 8 + plugin-vue 6 + Vitest 5 + vue-tsc 3 →
+  Pinia 4 + Vue Router 5. TypeScript 6.0.x en place ; TS 7 bloqué par `typescript-eslint` (< 6.1).
+  Build, type-check, tests et image Docker `node:24-alpine` vérifiés.
+- **E2E Cypress → Playwright** : lot dédié, sur une branche séparée de la migration de stack.
 
 ---
 
