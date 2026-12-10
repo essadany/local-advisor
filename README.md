@@ -6,11 +6,11 @@ LocalAdvisor permet de découvrir, partager et évaluer des lieux (restaurants, 
 
 ## Technologie principale
 
-- 🖥 **Backend:** Spring Boot 3.4.3 (Java 21, Maven), Sécurité JWT, JPA/Hibernate (PostgreSQL)
+- 🖥 **Backend:** Spring Boot 4.1.3 (Java 25, Maven), Sécurité JWT, JPA/Hibernate (PostgreSQL)
 - 🎨 **Frontend:** Vue 3, Vite, TypeScript, Pinia
 - 🐘 **Base de données:** PostgreSQL
 
-> Spring Boot 3.4.3 n'est plus supporté OSS. La cible de migration est 4.1.x ; détails dans [`docs/design/architecture.md` §6](docs/design/architecture.md#s6).
+> Spring Boot 4.1.x est la ligne OSS supportée, exécutée sur Java 25 LTS ; détails dans [`docs/design/architecture.md` §6](docs/design/architecture.md#s6).
 
 ## Architecture & Conteneurisation
 
