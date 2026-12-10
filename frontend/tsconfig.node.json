@@ -3,7 +3,7 @@
   "include": [
     "vite.config.*",
     "vitest.config.*",
-    "cypress.config.*",
+    "e2e/**/*",
     "nightwatch.conf.*",
     "playwright.config.*",
     "eslint.config.*"

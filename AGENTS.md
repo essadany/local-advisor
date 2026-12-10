@@ -23,7 +23,7 @@ If a pattern requires a comment to explain, the pattern is wrong.
 | Auth | JWT (stateless) | No session store, scales horizontally trivially |
 
 Current code: Boot 4.1.3, Java 25, Vue 3.5.x, Vite 8, TypeScript 6.0.x, Vitest 5, Pinia 4, Vue Router 5.
-Remaining: Playwright E2E (from Cypress) + ADR 0010 quality items; TS 7 blocked by tooling. See
+Remaining: ADR 0010 quality items; TS 7 blocked by tooling. See
 `docs/design/architecture.md` §6.
 ---
 
