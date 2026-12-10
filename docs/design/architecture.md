@@ -94,7 +94,7 @@ migration Boot : un seul changement de variable à la fois.
 |---|---|---|---|
 | Framework | **Vue 3.5.x** stable + `<script setup lang="ts">` | 3.6 encore en RC (déc. 2026) ; 3.5 maintenu | Vue 3.6 dès sa sortie stable |
 | Build | **Vite 8.x** | Vite 6.2.2 non supporté (seul 6.4 reçoit les correctifs) | Vite 7.3 si un plugin bloque |
-| Langage | TypeScript strict, pas de `any` ; TS 7.x (ou 5.9 si outillage bloquant) + vue-tsc 3 | Sécurité de type | — |
+| Langage | TypeScript strict, pas de `any` ; TS 6.0.x + vue-tsc 3 | Max supporté par `typescript-eslint` 8.75 (<6.1) ; TS 7 bloqué par l'outillage | TS 7 dès support lint |
 | État UI | **Pinia 4** (setup stores) | Requiert Vue ≥ 3.5.11 et TS ≥ 5.6 | Pinia 3 tant que Vite 6 est conservé |
 | État serveur | **TanStack Query pour Vue** | Cache, pagination, invalidation, retries | Pinia bien structuré (sans cache maison) |
 | Routing | **Vue Router 5** + guards basés sur l'état réel | Requiert Vite ≥ 7.3 et Vue ≥ 3.5.34 | Vue Router 4 tant que Vite 6 est conservé |
@@ -105,7 +105,7 @@ migration Boot : un seul changement de variable à la fois.
 | Mock API | **MSW** | Tests réalistes sans backend | mocks manuels |
 | E2E | **Playwright** | Parcours critiques, gratuit | Cypress (actuel, à migrer) |
 | Lint/format | ESLint flat config + Prettier | Déjà en place | — |
-| Runtime Node (Docker) | **Node 24 LTS** | Node 20 (image actuelle) est EOL depuis avril 2026 | Node 22 LTS |
+| Runtime Node (Docker) | **Node 24 LTS** | Node 20 EOL depuis avril 2026 ; image `node:24-alpine` | Node 22 LTS |
 
 **Ordre de migration frontend** (un seul lot dédié) : Node 24 → Vite 8 + `@vitejs/plugin-vue` 6 +
 Vitest 5 + vue-tsc 3 → Pinia 4 + Vue Router 5 → TypeScript 7. Ne pas monter Vue 3.6 (RC) en
