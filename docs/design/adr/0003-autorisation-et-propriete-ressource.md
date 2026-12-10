@@ -69,6 +69,6 @@ Mettre en place une autorisation explicite, testée et centralisée.
 
 ## Références
 
-- `Conception/UML/AUDIT-UML.md`
+- `conception/AUDIT-UML.md`
 - `docs/design/securite.md`
 - `docs/design/contrat-api.md`

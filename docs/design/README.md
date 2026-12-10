@@ -9,14 +9,25 @@ Références de conception à maintenir avec le code : toute divergence se corri
 3. `c4-niveau1-contexte.html` — système, acteurs, dépendances.
 4. `c4-niveau2-conteneurs.html` — SPA, API, DB, observabilité/probes cibles.
 5. `c4-niveau3-composants-backend.html` — composants internes API (web, sécurité, domaine, persistance, transverse).
-6. `sequences/` — séquences cibles (auth, écritures protégées/IDOR ; sources PlantUML).
+6. `sequences/` — séquences **cibles** (auth, écritures protégées/IDOR ; sources PlantUML). L'état **réel** correspondant vit dans `conception/`.
 7. `adr/` — décisions structurantes (ADR 0001–0010).
 8. `contrat-api.md` — DTO, autorisation, pagination et erreurs.
 9. `securite.md` — menaces et checklist PR.
 10. `strategie-tests.md` — tests et CI.
 11. `observabilite-exploitation.md` — probes, logs, métriques et runbook.
-12. `../../Conception/UML/AUDIT-UML.md` — écarts diagrammes/code.
-13. `../../Conception/UML/*.puml` — sources UML versionnables.
+12. `../../conception/AUDIT-UML.md` — écarts diagrammes/code.
+13. `../../conception/*.puml` — sources UML **réelles** (état implémenté).
+
+## UML : réel vs cible
+
+Deux ensembles volontairement séparés, jamais fusionnés :
+
+- `conception/*.puml` — **réel** (as-built), titres `Scénario réel`. Reflète le code actuel.
+- `docs/design/sequences/*.puml` — **cible** (target), titres `Cible —`. Reflète les ADR.
+
+Quand une séquence existe dans les deux, la version cible remplace la version réelle une fois
+implémentée : on met à jour `conception/` puis on retire la cible si elle n'apporte plus rien.
+Exemple de paire : `conception/sequence-connexion.puml` (réel) ↔ `sequences/auth-login-register.puml` (cible).
 
 ## État des décisions
 

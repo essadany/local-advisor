@@ -433,7 +433,7 @@ Swagger accessible, healthcheck OK, aucune régression fonctionnelle.
 
 ## 7. Dette technique (synthèse)
 
-> Détail, preuves et écarts : `Conception/UML/AUDIT-UML.md`, ADR 0002–0010, `securite.md`,
+> Détail, preuves et écarts : `conception/AUDIT-UML.md`, ADR 0002–0010, `securite.md`,
 > `contrat-api.md`, `strategie-tests.md`.
 
 | Priorité | Chantiers | Référence |
@@ -550,7 +550,7 @@ Ne pas les ajouter avant qu'un chiffre le impose.
 - `docs/design/strategie-tests.md` — pyramide et CI.
 - `docs/design/observabilite-exploitation.md` — probes, logs, runbook.
 - `docs/design/adr/` — décisions d'architecture (ADR 0001–0010).
-- `Conception/UML/AUDIT-UML.md` — écarts code/diagrammes.
+- `conception/AUDIT-UML.md` — écarts code/diagrammes.
 
 ### Wiki de référence
 

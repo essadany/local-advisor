@@ -60,5 +60,5 @@ nécessaires ; Flyway Community est forward-only (rollback = sauvegarde/compensa
 ## Références
 
 - `backend/localadvisor/src/main/resources/application.properties`
-- `Conception/UML/diagramme-classes.puml`
+- `conception/diagramme-classes.puml`
 - `docs/design/contrat-api.md`

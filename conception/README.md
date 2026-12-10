@@ -14,6 +14,12 @@ Les diagrammes sont écrits en **PlantUML** (`.puml`), donc versionnables et mod
 | `sequence-ajouter-avis.puml` | Séquence | `POST /api/v1/reviews` |
 | `sequence-gerer-favoris.puml` | Séquence | `/api/v1/users/{userId}/favorites` |
 
+## Réel vs cible
+
+Ce dossier ne contient que l'**état réel** (as-built) : chaque séquence décrit le code tel qu'il est
+(`' Scénario réel : ...`). Les séquences **cibles** (état visé par les ADR, titres `Cible —`) vivent
+dans [`../docs/design/sequences/`](../docs/design/sequences/) et ne sont pas dupliquées ici.
+
 ## Générer les images
 
 Ouvrir un `.puml` avec l'extension PlantUML, ou utiliser la CLI (Java requis) :

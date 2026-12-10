@@ -88,4 +88,4 @@ Notifications, carte interactive, modération et suggestion de catégorie sont h
 - Architecture, stack et dette technique : `architecture.md`
 - C4 niveau 1 : `c4-niveau1-contexte.html`
 - C4 niveau 2 : `c4-niveau2-conteneurs.html`
-- Audit UML : `../../Conception/UML/AUDIT-UML.md`
+- Audit UML : `../../conception/AUDIT-UML.md`
