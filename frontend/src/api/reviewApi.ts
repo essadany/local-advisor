@@ -3,7 +3,7 @@ import type { User } from "./userApi";
 import type { Place } from "./placeApi";
 
 export interface Review {
-  reviewId: number;
+  id: string;
   user: User;
   place: Place;
   rating: number;
@@ -26,7 +26,7 @@ export const reviewApi = {
     return await response.json();
   },
 
-  getReviewsByPlaceId: async (place_id: number): Promise<Review[]> => {
+  getReviewsByPlaceId: async (place_id: string): Promise<Review[]> => {
     const response = await fetch(`/api/v1/reviews?placeId=${place_id}`, {
       headers: { Authorization: `Bearer ${token.value}` },
     });
@@ -34,7 +34,7 @@ export const reviewApi = {
     return await response.json();
   },
 
-  getReviewsByUserId: async (user_id: number): Promise<Review[]> => {
+  getReviewsByUserId: async (user_id: string): Promise<Review[]> => {
     const response = await fetch(`/api/v1/reviews?userId=${user_id}`, {
       headers: { Authorization: `Bearer ${token.value}` },
     });
@@ -59,7 +59,7 @@ export const reviewApi = {
   },
 
   updateReview: async (review: Review): Promise<Review> => {
-    const response = await fetch(`/api/v1/reviews/${review.reviewId}`, {
+    const response = await fetch(`/api/v1/reviews/${review.id}`, {
       method: 'PUT',
       headers: authHeaders(),
       body: JSON.stringify(review)
@@ -68,7 +68,7 @@ export const reviewApi = {
     return await response.json();
   },
 
-  deleteReview: async (id: number): Promise<void> => {
+  deleteReview: async (id: string): Promise<void> => {
     const response = await fetch(`/api/v1/reviews/${id}`, {
       method: 'DELETE',
       headers: { Authorization: `Bearer ${token.value}` },

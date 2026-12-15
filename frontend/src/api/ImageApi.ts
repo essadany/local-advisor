@@ -1,13 +1,13 @@
 import { useAuth } from '@/composables/useAuth'
 
 export interface Image {
-  id: number
+  id: string
   url: string
 }
 
 const { token } = useAuth()
 
-export const addImage = async (imageUrl: string, place_id: number, user_id: number): Promise<Image> => {
+export const addImage = async (imageUrl: string, place_id: string, user_id: string): Promise<Image> => {
   const response = await fetch('/api/v1/images', {
     method: 'POST',
     headers: {
@@ -20,7 +20,7 @@ export const addImage = async (imageUrl: string, place_id: number, user_id: numb
   return await response.json()
 }
 
-export const fetchImagesByPlaceId = async (place_id: number): Promise<Image[]> => {
+export const fetchImagesByPlaceId = async (place_id: string): Promise<Image[]> => {
   const response = await fetch(`/api/v1/images?placeId=${place_id}`, {
     headers: { Authorization: `Bearer ${token.value}` },
   })
@@ -28,7 +28,7 @@ export const fetchImagesByPlaceId = async (place_id: number): Promise<Image[]> =
   return await response.json()
 }
 
-export const fetchImagesByUserId = async (user_id: number): Promise<Image[]> => {
+export const fetchImagesByUserId = async (user_id: string): Promise<Image[]> => {
   const response = await fetch(`/api/v1/images?userId=${user_id}`, {
     headers: { Authorization: `Bearer ${token.value}` },
   })
@@ -36,13 +36,13 @@ export const fetchImagesByUserId = async (user_id: number): Promise<Image[]> => 
   return await response.json()
 }
 
-export const fetchImageById = async (id: number): Promise<Image | null> => {
+export const fetchImageById = async (id: string): Promise<Image | null> => {
   const response = await fetch(`/api/v1/images/${id}`)
   if (!response.ok) throw new Error("Erreur lors du chargement de l'image")
   return await response.json()
 }
 
-export const deleteImage = async (id: number): Promise<void> => {
+export const deleteImage = async (id: string): Promise<void> => {
   const response = await fetch(`/api/v1/images/${id}`, {
     method: 'DELETE',
     headers: { Authorization: `Bearer ${token.value}` },

@@ -5,7 +5,9 @@ import com.essadany.localadvisor.model.Place;
 import com.essadany.localadvisor.model.User;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-public interface ImageRepository extends JpaRepository<Image, Long> {
+import java.util.UUID;
+
+public interface ImageRepository extends JpaRepository<Image, UUID> {
     Iterable<Image> findAllByPlace(Place place);
     Iterable<Image> findAllByUser(User user);
     void deleteByPlace(Place place);

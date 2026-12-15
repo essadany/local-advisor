@@ -19,8 +19,8 @@ export const useUserStore = defineStore('userStore', {
     userId: (state) => state.user?.id || '',
     userName: (state) => state.user?.name || '',
     userRoles: (state) => state.user?.role || [],
-    isFavorite: (state) => (placeId: number) => {
-      return state.favorites.some((favorite) => favorite.placeId === placeId);
+    isFavorite: (state) => (placeId: string) => {
+      return state.favorites.some((favorite) => favorite.id === placeId);
     }
   },
 
@@ -48,7 +48,7 @@ export const useUserStore = defineStore('userStore', {
       this.user = await userApi.getCurrentUser()
     },
 
-    async editUser(id: number, user: User) {
+    async editUser(id: string, user: User) {
       try {
         await userApi.updateUser(user);
         const index = this.users.findIndex(u => u.id === id);
@@ -62,7 +62,7 @@ export const useUserStore = defineStore('userStore', {
       }
     },
 
-    async removeUser(id: number) {
+    async removeUser(id: string) {
       try {
         await userApi.deleteUser(id);
         this.users = this.users.filter(user => user.id !== id);
@@ -75,7 +75,7 @@ export const useUserStore = defineStore('userStore', {
       }
     },
 
-    async fetchFavorites(user_id: number) {
+    async fetchFavorites(user_id: string) {
       this.loading = true;
       this.error = null;
       try {
@@ -91,14 +91,14 @@ export const useUserStore = defineStore('userStore', {
       }
     },
 
-    async addPlaceToFavorites(place_id: number) {
+    async addPlaceToFavorites(place_id: string) {
       try {
         if (this.user?.id !== undefined) {
           await userApi.createFavorite(this.user.id, place_id);
         } else {
           throw new Error("User ID is undefined");
         }
-        const place = await placeApi.getPlaceById(String(place_id));
+        const place = await placeApi.getPlaceById(place_id);
         if (place) {
           this.favorites.push(place);
         }
@@ -111,11 +111,11 @@ export const useUserStore = defineStore('userStore', {
       }
     },
 
-    async removePlaceFromFavorites(place_id: number) {
+    async removePlaceFromFavorites(place_id: string) {
       if (!this.user) return;
       try {
         await userApi.deleteFavorite(this.user.id, place_id);
-        this.favorites = this.favorites.filter(fav => fav.placeId !== place_id);
+        this.favorites = this.favorites.filter(fav => fav.id !== place_id);
       }
       catch (error: unknown) {
         if (error instanceof Error) {

@@ -7,7 +7,7 @@
           <div class="flex items-center justify-between">
             <h2 class="text-2xl font-bold text-white">{{ categorie.name }}</h2>
             <div class="bg-white/20 backdrop-blur-sm rounded-full px-3 py-1 text-white text-sm">
-              {{ categorie.categoryId }} lieux
+              {{ categorie.id }} lieux
             </div>
           </div>
         </div>
@@ -26,7 +26,7 @@
       </div> -->
       <div class="flex justify-between items-center">
         <router-link
-          :to="`/places?category=${categorie.categoryId}`"
+          :to="`/places?category=${categorie.id}`"
           class="text-emerald-600 hover:text-emerald-700 font-medium flex items-center"
         >
           Voir tous les lieux

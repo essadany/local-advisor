@@ -4,7 +4,7 @@ import { useAuth } from "@/composables/useAuth";
 import type { Category } from "./categoryApi";
 
 export interface Place {
-  placeId: number;
+  id: string;
   name: string;
   address: string;
   city: string;
@@ -26,7 +26,7 @@ export interface CreatePlacePayload {
   country: string | null;
   website: string | null;
   phone: string | null;
-  categoryId: number;
+  categoryId: string;
 }
 
 const { token } = useAuth();
@@ -60,16 +60,16 @@ export const placeApi = {
   },
 
   updatePlace: async (place: Place): Promise<Place> => {
-    const response = await fetch(`/api/v1/places/${place.placeId}`, {
+    const response = await fetch(`/api/v1/places/${place.id}`, {
       method: 'PUT',
       headers: authHeaders(),
-      body: JSON.stringify({ ...place, categoryId: place.category?.categoryId })
+      body: JSON.stringify({ ...place, categoryId: place.category?.id })
     });
     if (!response.ok) throw new Error('Erreur lors de la mise à jour du Place');
     return await response.json();
   },
 
-  deletePlace: async (id: number): Promise<void> => {
+  deletePlace: async (id: string): Promise<void> => {
     const response = await fetch(`/api/v1/places/${id}`, {
       method: 'DELETE',
       headers: { Authorization: `Bearer ${token.value}` }

@@ -55,7 +55,7 @@
             v-for="(categorie, index) in popularCategories"
             :key="index"
             class="bg-white rounded-lg shadow-md p-6 text-center hover:shadow-lg transition cursor-pointer"
-            @click="$router.push(`/places?category=${categorie.categoryId}`)"
+            @click="$router.push(`/places?category=${categorie.id}`)"
           >
             <div class="inline-flex items-center justify-center w-16 h-16 bg-emerald-100 rounded-full mb-4">
               <component :is="categorie.icon" class="h-8 w-8 text-emerald-600" />

@@ -1,7 +1,7 @@
 import { useAuth } from "@/composables/useAuth";
 
 export interface Category {
-  categoryId: number;
+  id: string;
   name: string;
   description: string;
   icon: string;
@@ -38,7 +38,7 @@ export const categoryApi = {
   },
 
   updateCategory: async (category: Category): Promise<Category> => {
-    const response = await fetch(`/api/v1/categories/${category.categoryId}`, {
+    const response = await fetch(`/api/v1/categories/${category.id}`, {
       method: 'PUT',
       headers: authHeaders(),
       body: JSON.stringify(category)
@@ -47,7 +47,7 @@ export const categoryApi = {
     return await response.json();
   },
 
-  deleteCategory: async (category_id: number): Promise<void> => {
+  deleteCategory: async (category_id: string): Promise<void> => {
     const response = await fetch(`/api/v1/categories/${category_id}`, {
       method: 'DELETE',
       headers: { Authorization: `Bearer ${token.value}` },

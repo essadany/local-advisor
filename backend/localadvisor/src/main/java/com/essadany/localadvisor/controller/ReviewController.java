@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.net.URI;
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/v1/reviews")
@@ -26,13 +27,13 @@ public class ReviewController {
 
     @GetMapping
     public List<Review> getReviews(
-            @RequestParam(required = false) Long placeId,
-            @RequestParam(required = false) Long userId) {
+            @RequestParam(required = false) UUID placeId,
+            @RequestParam(required = false) UUID userId) {
         return reviewService.getReviews(placeId, userId);
     }
 
     @GetMapping("/{id}")
-    public Review getReview(@PathVariable Long id) {
+    public Review getReview(@PathVariable UUID id) {
         return reviewService.getReviewById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Review " + id + " not found"));
     }
@@ -40,17 +41,17 @@ public class ReviewController {
     @PostMapping
     public ResponseEntity<Review> createReview(@RequestBody Review review) {
         Review created = reviewService.createReview(review);
-        return ResponseEntity.created(URI.create("/api/v1/reviews/" + created.getReviewId())).body(created);
+        return ResponseEntity.created(URI.create("/api/v1/reviews/" + created.getId())).body(created);
     }
 
     @PutMapping("/{id}")
-    public Review updateReview(@PathVariable Long id, @RequestBody Review review) {
+    public Review updateReview(@PathVariable UUID id, @RequestBody Review review) {
         getReview(id);
         return reviewService.updateReview(id, review);
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteReview(@PathVariable Long id) {
+    public ResponseEntity<Void> deleteReview(@PathVariable UUID id) {
         getReview(id);
         reviewService.deleteReview(id);
         return ResponseEntity.noContent().build();

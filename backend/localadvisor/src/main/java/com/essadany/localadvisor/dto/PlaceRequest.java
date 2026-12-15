@@ -1,20 +1,20 @@
 package com.essadany.localadvisor.dto;
 
-import jakarta.validation.constraints.Max;
-import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
+
+import java.util.UUID;
 
 public record PlaceRequest(
-        @NotBlank String name,
-        String address,
-        String city,
-        String country,
-        String website,
-        String phone,
-        String zip,
-        String description,
-        @Min(0) @Max(5) int rating,
-        @NotNull Long categoryId
+        @NotBlank @Size(max = 150) String name,
+        @Size(max = 255) String address,
+        @Size(max = 120) String city,
+        @Size(max = 120) String country,
+        @Size(max = 2048) String website,
+        @Size(max = 40) String phone,
+        @Size(max = 20) String zip,
+        @Size(max = 2000) String description,
+        @NotNull UUID categoryId
 ) {
 }

@@ -28,7 +28,7 @@ export const useReviewStore = defineStore("review", {
       }
     },
 
-    async getReviewsByPlace(place_id: number) {
+    async getReviewsByPlace(place_id: string) {
       this.loading = true;
       this.error = null;
       try {
@@ -44,7 +44,7 @@ export const useReviewStore = defineStore("review", {
       }
     },
 
-    async getReviewsByUser(user_id: number) {
+    async getReviewsByUser(user_id: string) {
       this.loading = true;
       this.error = null;
       try {
@@ -83,7 +83,7 @@ export const useReviewStore = defineStore("review", {
       this.error = null;
       try {
         await reviewApi.updateReview(review);
-        const index = this.reviews.findIndex((r) => r.reviewId === review.reviewId);
+        const index = this.reviews.findIndex((r) => r.id === review.id);
         if (index !== -1) {
           this.reviews[index] = review;
         }
@@ -98,12 +98,12 @@ export const useReviewStore = defineStore("review", {
       }
     },
 
-    async deleteReview(review_id: number) {
+    async deleteReview(review_id: string) {
       this.loading = true;
       this.error = null;
       try {
         await reviewApi.deleteReview(review_id);
-        this.reviews = this.reviews.filter((review) => review.reviewId !== review_id);
+        this.reviews = this.reviews.filter((review) => review.id !== review_id);
       } catch (error: unknown) {
         if (error instanceof Error) {
           this.error = error.message;

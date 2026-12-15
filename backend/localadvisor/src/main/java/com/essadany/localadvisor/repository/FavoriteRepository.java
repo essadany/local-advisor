@@ -6,8 +6,9 @@ import com.essadany.localadvisor.model.User;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.Optional;
+import java.util.UUID;
 
-public interface FavoriteRepository extends JpaRepository<Favorite, Long> {
+public interface FavoriteRepository extends JpaRepository<Favorite, UUID> {
 
     void deleteByUserAndPlace(User user, Place place);
 
