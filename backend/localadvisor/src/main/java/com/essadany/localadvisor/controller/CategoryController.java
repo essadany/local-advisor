@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.net.URI;
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/v1/categories")
@@ -31,13 +32,13 @@ public class CategoryController {
     }
 
     @GetMapping("/{id}")
-    public Category getCategory(@PathVariable Long id) {
+    public Category getCategory(@PathVariable UUID id) {
         return categoryService.getCategoryById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Category " + id + " not found"));
     }
 
     @GetMapping("/{id}/places")
-    public List<Place> getCategoryPlaces(@PathVariable Long id) {
+    public List<Place> getCategoryPlaces(@PathVariable UUID id) {
         return categoryService.getPlacesByCategoryId(id);
     }
 
@@ -47,17 +48,17 @@ public class CategoryController {
             throw new ConflictException("Category '" + category.getName() + "' already exists");
         }
         Category created = categoryService.createCategory(category);
-        return ResponseEntity.created(URI.create("/api/v1/categories/" + created.getCategoryId())).body(created);
+        return ResponseEntity.created(URI.create("/api/v1/categories/" + created.getId())).body(created);
     }
 
     @PutMapping("/{id}")
-    public Category updateCategory(@PathVariable Long id, @RequestBody Category category) {
+    public Category updateCategory(@PathVariable UUID id, @RequestBody Category category) {
         getCategory(id);
         return categoryService.updateCategory(id, category);
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteCategory(@PathVariable Long id) {
+    public ResponseEntity<Void> deleteCategory(@PathVariable UUID id) {
         getCategory(id);
         categoryService.deleteCategory(id);
         return ResponseEntity.noContent().build();

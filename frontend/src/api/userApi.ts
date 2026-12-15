@@ -2,7 +2,7 @@ import { useAuth } from '@/composables/useAuth'
 import type { Place } from './placeApi'
 
 export interface User {
-  id: number
+  id: string
   email: string
   password: string
   name: string
@@ -25,7 +25,7 @@ export const userApi = {
     return await response.json()
   },
 
-  getUserById: async (id: number): Promise<User> => {
+  getUserById: async (id: string): Promise<User> => {
     const response = await fetch(`/api/v1/users/${id}`, {
       headers: { Authorization: `Bearer ${token.value}` },
     })
@@ -51,7 +51,7 @@ export const userApi = {
     return await response.json()
   },
 
-  deleteUser: async (id: number): Promise<void> => {
+  deleteUser: async (id: string): Promise<void> => {
     const response = await fetch(`/api/v1/users/${id}`, {
       method: 'DELETE',
       headers: { Authorization: `Bearer ${token.value}` },
@@ -59,7 +59,7 @@ export const userApi = {
     if (!response.ok) throw new Error("Erreur lors de la suppression de l'utilisateur")
   },
 
-  fetchFavorites: async (user_id: number): Promise<Place[]> => {
+  fetchFavorites: async (user_id: string): Promise<Place[]> => {
     const response = await fetch(`/api/v1/users/${user_id}/favorites`, {
       headers: { Authorization: `Bearer ${token.value}` },
     })
@@ -67,7 +67,7 @@ export const userApi = {
     return await response.json()
   },
 
-  createFavorite: async (user_id: number, place_id: number): Promise<void> => {
+  createFavorite: async (user_id: string, place_id: string): Promise<void> => {
     const response = await fetch(`/api/v1/users/${user_id}/favorites`, {
       method: 'POST',
       headers: authHeaders(),
@@ -76,7 +76,7 @@ export const userApi = {
     if (!response.ok) throw new Error('Erreur lors de la création du Favorite')
   },
 
-  deleteFavorite: async (user_id: number, place_id: number): Promise<void> => {
+  deleteFavorite: async (user_id: string, place_id: string): Promise<void> => {
     const response = await fetch(`/api/v1/users/${user_id}/favorites/${place_id}`, {
       method: 'DELETE',
       headers: { Authorization: `Bearer ${token.value}` },

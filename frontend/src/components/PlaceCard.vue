@@ -12,7 +12,7 @@
       <p class="text-gray-600 text-sm mt-1">{{ lieu.address }}</p>
       <p class="text-gray-700 mt-2 line-clamp-2">{{ lieu.description }}</p>
       <div class="mt-4 flex justify-between items-center">
-        <router-link :to="`/places/${lieu.placeId}`" class="text-emerald-600 hover:underline">Voir détails</router-link>
+        <router-link :to="`/places/${lieu.id}`" class="text-emerald-600 hover:underline">Voir détails</router-link>
         <button @click="toggleFavorite" class="text-gray-400 hover:text-red-500 transition-colors">
             <HeartIcon class="h-6 w-6" :class="{ 'text-red-500 fill-current': isFavorite }" />
         </button>
@@ -34,7 +34,7 @@ const props = defineProps<{ lieu: Place }>()
 
 // get the image URL from the image store
 const getPlaceImage = ref('')
-imageStore.getPlaceImages(props.lieu.placeId).then((images) => {
+imageStore.getPlaceImages(props.lieu.id).then((images) => {
   if (images && images.length > 0) {
     getPlaceImage.value = images[0].url;
   } else {
@@ -42,12 +42,12 @@ imageStore.getPlaceImages(props.lieu.placeId).then((images) => {
   }
 });
 
-const isFavorite = computed(() => userStore.isFavorite(props.lieu.placeId))
+const isFavorite = computed(() => userStore.isFavorite(props.lieu.id))
 const toggleFavorite = () => {
   if (isFavorite.value) {
-    userStore.removePlaceFromFavorites(props.lieu.placeId)
+    userStore.removePlaceFromFavorites(props.lieu.id)
   } else {
-    userStore.addPlaceToFavorites(props.lieu.placeId)
+    userStore.addPlaceToFavorites(props.lieu.id)
   }
 }
 

@@ -3,9 +3,11 @@ package com.essadany.localadvisor.dto;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
+import java.util.UUID;
+
 public record ImageRequest(
-        @NotNull Long placeId,
-        @NotNull Long userId,
+        @NotNull UUID placeId,
+        @NotNull UUID userId,
         @NotBlank String imageUrl
 ) {
 }

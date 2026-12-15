@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.net.URI;
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/v1/images")
@@ -27,13 +28,13 @@ public class ImageController {
 
     @GetMapping
     public List<Image> getImages(
-            @RequestParam(required = false) Long placeId,
-            @RequestParam(required = false) Long userId) {
+            @RequestParam(required = false) UUID placeId,
+            @RequestParam(required = false) UUID userId) {
         return imageService.getImages(placeId, userId);
     }
 
     @GetMapping("/{id}")
-    public Image getImage(@PathVariable Long id) {
+    public Image getImage(@PathVariable UUID id) {
         return imageService.getImageById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Image " + id + " not found"));
     }
@@ -45,7 +46,7 @@ public class ImageController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteImage(@PathVariable Long id) {
+    public ResponseEntity<Void> deleteImage(@PathVariable UUID id) {
         getImage(id);
         imageService.deleteImage(id);
         return ResponseEntity.noContent().build();

@@ -14,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 @Service
 @Transactional
@@ -27,21 +28,21 @@ public class ReviewService {
         if (review.getUser() == null || review.getUser().getId() == null) {
             throw new BadRequestException("A review requires a user id");
         }
-        if (review.getPlace() == null || review.getPlace().getPlaceId() == null) {
+        if (review.getPlace() == null || review.getPlace().getId() == null) {
             throw new BadRequestException("A review requires a place id");
         }
         User user = userRepository.findById(review.getUser().getId())
                 .orElseThrow(() -> new ResourceNotFoundException("User " + review.getUser().getId() + " not found"));
-        Place place = placeRepository.findById(review.getPlace().getPlaceId())
-                .orElseThrow(() -> new ResourceNotFoundException("Place " + review.getPlace().getPlaceId() + " not found"));
-        review.setReviewId(null);
+        Place place = placeRepository.findById(review.getPlace().getId())
+                .orElseThrow(() -> new ResourceNotFoundException("Place " + review.getPlace().getId() + " not found"));
+        review.setId(null);
         review.setUser(user);
         review.setPlace(place);
         return reviewRepository.save(review);
     }
 
     @Transactional(readOnly = true)
-    public List<Review> getReviews(Long placeId, Long userId) {
+    public List<Review> getReviews(UUID placeId, UUID userId) {
         if (placeId != null) {
             return reviewRepository.findByPlacePlaceId(placeId);
         }
@@ -51,11 +52,11 @@ public class ReviewService {
         return reviewRepository.findAll();
     }
 
-    public void deleteReview(Long id) {
+    public void deleteReview(UUID id) {
         reviewRepository.deleteById(id);
     }
 
-    public Review updateReview(Long id, Review update) {
+    public Review updateReview(UUID id, Review update) {
         Review existing = reviewRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Review " + id + " not found"));
 
@@ -66,16 +67,16 @@ public class ReviewService {
             existing.setUser(userRepository.findById(update.getUser().getId())
                     .orElseThrow(() -> new ResourceNotFoundException("User " + update.getUser().getId() + " not found")));
         }
-        if (update.getPlace() != null && update.getPlace().getPlaceId() != null) {
-            existing.setPlace(placeRepository.findById(update.getPlace().getPlaceId())
-                    .orElseThrow(() -> new ResourceNotFoundException("Place " + update.getPlace().getPlaceId() + " not found")));
+        if (update.getPlace() != null && update.getPlace().getId() != null) {
+            existing.setPlace(placeRepository.findById(update.getPlace().getId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Place " + update.getPlace().getId() + " not found")));
         }
 
         return reviewRepository.save(existing);
     }
 
     @Transactional(readOnly = true)
-    public Optional<Review> getReviewById(Long id) {
+    public Optional<Review> getReviewById(UUID id) {
         return reviewRepository.findById(id);
     }
 }

@@ -15,7 +15,7 @@
                 <select id="category" v-model="selectedCategory"
                   class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-emerald-500 focus:border-emerald-500 text-gray-900">
                   <option value="">Sélectionner une catégorie</option>
-                  <option v-for="category in categories" :key="category.categoryId" :value="category.categoryId">
+                  <option v-for="category in categories" :key="category.id" :value="category.id">
                     {{ category.name }}
                   </option>
                 </select>
@@ -48,7 +48,7 @@
       <div v-if="categories.length > 0" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
         <CategoryMiniCard
           v-for="categorie in categories"
-          :key="categorie.categoryId"
+          :key="categorie.id"
           :categorie="categorie"
           />
       </div>
@@ -71,7 +71,7 @@
         appréciés par notre communauté.</p>
 
       <div v-if="popularPlaces.length > 0" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        <PlaceCard v-for="lieu in popularPlaces" :key="lieu.placeId" :lieu="lieu" />
+        <PlaceCard v-for="lieu in popularPlaces" :key="lieu.id" :lieu="lieu" />
       </div>
 
       <div class="text-center mt-12">
@@ -94,7 +94,7 @@
   <section v-if="!reviewStore.loading" class="py-16">
     <h2 class="text-3xl font-bold text-center mb-12">Avis récents</h2>
     <div v-if="recentReviews.length >0" class="container mx-auto px-4">
-      <ReviewCard v-for="review in recentReviews" :key="review.reviewId" :review="review" />
+      <ReviewCard v-for="review in recentReviews" :key="review.id" :review="review" />
     </div>
   </section>
   <section v-else class="py-16">

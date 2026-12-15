@@ -13,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 @Service
 @Transactional
@@ -22,7 +23,7 @@ public class ImageService {
     private final PlaceRepository placeRepository;
     private final UserRepository userRepository;
 
-    public Image createImage(Long placeId, Long userId, String imageUrl) {
+    public Image createImage(UUID placeId, UUID userId, String imageUrl) {
         Place place = placeRepository.findById(placeId)
                 .orElseThrow(() -> new ResourceNotFoundException("Place " + placeId + " not found"));
         User user = userRepository.findById(userId)
@@ -37,7 +38,7 @@ public class ImageService {
     }
 
     @Transactional(readOnly = true)
-    public List<Image> getImages(Long placeId, Long userId) {
+    public List<Image> getImages(UUID placeId, UUID userId) {
         if (placeId != null) {
             Place place = placeRepository.findById(placeId)
                     .orElseThrow(() -> new ResourceNotFoundException("Place " + placeId + " not found"));
@@ -52,11 +53,11 @@ public class ImageService {
     }
 
     @Transactional(readOnly = true)
-    public Optional<Image> getImageById(Long imageId) {
+    public Optional<Image> getImageById(UUID imageId) {
         return imageRepository.findById(imageId);
     }
 
-    public void deleteImage(Long imageId) {
+    public void deleteImage(UUID imageId) {
         imageRepository.deleteById(imageId);
     }
 

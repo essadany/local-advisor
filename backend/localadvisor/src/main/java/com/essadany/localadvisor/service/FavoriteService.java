@@ -14,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 @Service
 @Transactional
@@ -24,7 +25,7 @@ public class FavoriteService {
     private final PlaceRepository placeRepository;
 
     @Transactional(readOnly = true)
-    public List<Place> getFavoritePlaces(Long userId) {
+    public List<Place> getFavoritePlaces(UUID userId) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("User " + userId + " not found"));
 
@@ -33,7 +34,7 @@ public class FavoriteService {
         return places;
     }
 
-    public Favorite addFavorite(Long userId, Long placeId) {
+    public Favorite addFavorite(UUID userId, UUID placeId) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("User " + userId + " not found"));
         Place place = placeRepository.findById(placeId)
@@ -46,11 +47,10 @@ public class FavoriteService {
         Favorite favorite = new Favorite();
         favorite.setUser(user);
         favorite.setPlace(place);
-        favorite.setDateAdded(new java.util.Date());
         return favoriteRepository.save(favorite);
     }
 
-    public void removeFavorite(Long userId, Long placeId) {
+    public void removeFavorite(UUID userId, UUID placeId) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("User " + userId + " not found"));
         Place place = placeRepository.findById(placeId)

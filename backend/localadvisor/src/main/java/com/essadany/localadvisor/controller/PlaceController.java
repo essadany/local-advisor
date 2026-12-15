@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.net.URI;
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/v1/places")
@@ -31,7 +32,7 @@ public class PlaceController {
     }
 
     @GetMapping("/{id}")
-    public Place getPlace(@PathVariable Long id) {
+    public Place getPlace(@PathVariable UUID id) {
         return placeService.getPlaceById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Place " + id + " not found"));
     }
@@ -39,17 +40,17 @@ public class PlaceController {
     @PostMapping
     public ResponseEntity<Place> createPlace(@Valid @RequestBody PlaceRequest request) {
         Place created = placeService.createPlace(toPlace(request), request.categoryId());
-        return ResponseEntity.created(URI.create("/api/v1/places/" + created.getPlaceId())).body(created);
+        return ResponseEntity.created(URI.create("/api/v1/places/" + created.getId())).body(created);
     }
 
     @PutMapping("/{id}")
-    public Place updatePlace(@PathVariable Long id, @Valid @RequestBody PlaceRequest request) {
+    public Place updatePlace(@PathVariable UUID id, @Valid @RequestBody PlaceRequest request) {
         getPlace(id);
         return placeService.updatePlace(id, toPlace(request), request.categoryId());
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deletePlace(@PathVariable Long id) {
+    public ResponseEntity<Void> deletePlace(@PathVariable UUID id) {
         getPlace(id);
         placeService.deletePlace(id);
         return ResponseEntity.noContent().build();
@@ -65,7 +66,6 @@ public class PlaceController {
         place.setPhone(request.phone());
         place.setZip(request.zip());
         place.setDescription(request.description());
-        place.setRating(request.rating());
         return place;
     }
 }

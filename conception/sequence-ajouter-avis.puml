@@ -19,12 +19,12 @@ participant "PlaceRepository" as PR
 participant "ReviewRepository" as RR
 database "PostgreSQL" as DB
 
-U -> RC : POST /api/v1/reviews\nAuthorization: Bearer <JWT>\n{ content, rating, user: { id }, place: { placeId } }
+U -> RC : POST /api/v1/reviews\nAuthorization: Bearer <JWT>\n{ content, rating, user: { id }, place: { id } }
 activate RC
 RC -> RS : createReview(review)
 activate RS
 
-alt user.id ou place.placeId manquant
+alt user.id ou place.id manquant
   RS --> RC : BadRequestException
   RC --> U : 400 Bad Request\n{ error: { code: "bad_request", ... } }
 else Identifiants fournis
@@ -35,7 +35,7 @@ else Identifiants fournis
   UR --> RS : Optional<User>
   deactivate UR
 
-  RS -> PR : findById(place.placeId)
+  RS -> PR : findById(place.id)
   activate PR
   PR -> DB : SELECT ... FROM places WHERE id = ?
   DB --> PR : 0 ou 1 ligne
@@ -46,7 +46,7 @@ else Identifiants fournis
     RS --> RC : ResourceNotFoundException
     RC --> U : 404 Not Found
   else Utilisateur et lieu trouvés
-    RS -> RS : review.setUser(user)\nreview.setPlace(place)\nreview.setReviewId(null)
+    RS -> RS : review.setUser(user)\nreview.setPlace(place)\nreview.setId(null)
     RS -> RR : save(review)
     activate RR
     RR -> DB : INSERT INTO reviews

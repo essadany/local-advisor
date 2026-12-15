@@ -13,7 +13,7 @@ export const useImageStore = defineStore("imageStore", {
   },
 
   actions: {
-    async addPlaceImage(imageUrl: string, place_id: number, user_id: number) {
+    async addPlaceImage(imageUrl: string, place_id: string, user_id: string) {
       try {
         this.isLoading = true;
         this.errorMessage = null;
@@ -26,7 +26,7 @@ export const useImageStore = defineStore("imageStore", {
       }
     },
 
-    async getPlaceImages(place_id: number) {
+    async getPlaceImages(place_id: string) {
       try {
         this.isLoading = true;
         this.errorMessage = null;
@@ -39,7 +39,7 @@ export const useImageStore = defineStore("imageStore", {
       }
     },
 
-    async deletePlaceImage(imageId: number) {
+    async deletePlaceImage(imageId: string) {
       try {
         this.isLoading = true;
         this.errorMessage = null;

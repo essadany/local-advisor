@@ -2,5 +2,7 @@ package com.essadany.localadvisor.dto;
 
 import jakarta.validation.constraints.NotNull;
 
-public record FavoriteRequest(@NotNull Long placeId) {
+import java.util.UUID;
+
+public record FavoriteRequest(@NotNull UUID placeId) {
 }

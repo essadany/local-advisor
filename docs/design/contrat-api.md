@@ -11,7 +11,7 @@
 | Format | JSON UTF-8, `Content-Type: application/json` |
 | Auth | `Authorization: Bearer <jwt>` pour les routes protégées |
 | Dates | ISO-8601 UTC (`2026-11-14T12:00:00Z`) |
-| IDs | Long (actuel) ; UUID via ADR dédié si besoin |
+| IDs | UUIDv7 (décidé : PK `id` UUID pour toutes les entités, généré côté application) |
 | Pagination | `page` 0-based, `size` borné (défaut 20, max 100), `sort=field,asc/desc` whitelisté |
 | Erreur | enveloppe `error` unique |
 | Identité | dérivée du JWT pour actions "moi-même" |

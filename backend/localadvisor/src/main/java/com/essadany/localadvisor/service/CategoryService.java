@@ -10,6 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 @Service
 @Transactional
@@ -26,12 +27,12 @@ public class CategoryService {
         return categoryRepository.findAll();
     }
 
-    public Category updateCategory(Long id, Category category) {
-        category.setCategoryId(id);
+    public Category updateCategory(UUID id, Category category) {
+        category.setId(id);
         return categoryRepository.save(category);
     }
 
-    public void deleteCategory(Long id) {
+    public void deleteCategory(UUID id) {
         categoryRepository.deleteById(id);
     }
 
@@ -41,12 +42,12 @@ public class CategoryService {
     }
 
     @Transactional(readOnly = true)
-    public Optional<Category> getCategoryById(Long id) {
+    public Optional<Category> getCategoryById(UUID id) {
         return categoryRepository.findById(id);
     }
 
     @Transactional(readOnly = true)
-    public List<Place> getPlacesByCategoryId(Long id) {
+    public List<Place> getPlacesByCategoryId(UUID id) {
         Category category = categoryRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Category " + id + " not found"));
         return new java.util.ArrayList<>(category.getPlaces());

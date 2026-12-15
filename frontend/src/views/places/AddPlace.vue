@@ -39,8 +39,8 @@
                 <option value="" disabled>Sélectionnez une catégorie</option>
                 <option
                   v-for="category in categories"
-                  :key="category.categoryId"
-                  :value="category.categoryId"
+                  :key="category.id"
+                  :value="category.id"
                 >
                   {{ category.name }}
                 </option>
@@ -140,7 +140,7 @@ const placeData = ref({
   country: null as string | null,
   website: null as string | null,
   phone: null as string | null,
-  categoryId: 0,
+  categoryId: '',
 });
 
 const isAuthenticated = computed(() => userStore.isAuthenticated);
@@ -169,13 +169,13 @@ async function submitPlace() {
   try {
     const payload: CreatePlacePayload = {
       ...placeData.value,
-      categoryId: Number(placeData.value.categoryId),
+      categoryId: placeData.value.categoryId,
     };
 
     const newPlace = await placeStore.addPlace(payload);
 
-    if (newPlace?.placeId) {
-      router.push(`/lieux/${newPlace.placeId}`);
+    if (newPlace?.id) {
+      router.push(`/places/${newPlace.id}`);
     }
   } catch (err) {
     console.error("Erreur lors de la création du lieu:", err);

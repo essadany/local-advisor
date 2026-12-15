@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/v1/users/{userId}/favorites")
@@ -25,18 +26,18 @@ public class FavoriteController {
     private final FavoriteService favoriteService;
 
     @GetMapping
-    public List<Place> getFavorites(@PathVariable Long userId) {
+    public List<Place> getFavorites(@PathVariable UUID userId) {
         return favoriteService.getFavoritePlaces(userId);
     }
 
     @PostMapping
-    public ResponseEntity<Place> addFavorite(@PathVariable Long userId, @Valid @RequestBody FavoriteRequest request) {
+    public ResponseEntity<Place> addFavorite(@PathVariable UUID userId, @Valid @RequestBody FavoriteRequest request) {
         Favorite created = favoriteService.addFavorite(userId, request.placeId());
         return ResponseEntity.status(HttpStatus.CREATED).body(created.getPlace());
     }
 
     @DeleteMapping("/{placeId}")
-    public ResponseEntity<Void> removeFavorite(@PathVariable Long userId, @PathVariable Long placeId) {
+    public ResponseEntity<Void> removeFavorite(@PathVariable UUID userId, @PathVariable UUID placeId) {
         favoriteService.removeFavorite(userId, placeId);
         return ResponseEntity.noContent().build();
     }
