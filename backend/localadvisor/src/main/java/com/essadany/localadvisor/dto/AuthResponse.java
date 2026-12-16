@@ -1,8 +1,8 @@
 package com.essadany.localadvisor.dto;
 
-public record AuthResponse(String token, String type) {
+public record AuthResponse(String token, String tokenType, long expiresIn) {
 
-    public static AuthResponse bearer(String token) {
-        return new AuthResponse(token, "Bearer");
+    public static AuthResponse bearer(String token, long expiresIn) {
+        return new AuthResponse(token, "Bearer", expiresIn);
     }
 }
