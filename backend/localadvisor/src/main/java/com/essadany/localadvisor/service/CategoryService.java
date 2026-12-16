@@ -4,6 +4,7 @@ import com.essadany.localadvisor.exception.ResourceNotFoundException;
 import com.essadany.localadvisor.model.Category;
 import com.essadany.localadvisor.model.Place;
 import com.essadany.localadvisor.repository.CategoryRepository;
+import com.essadany.localadvisor.repository.PlaceRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,6 +18,7 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class CategoryService {
     private final CategoryRepository categoryRepository;
+    private final PlaceRepository placeRepository;
 
     public Category createCategory(Category category) {
         return categoryRepository.save(category);
@@ -27,9 +29,13 @@ public class CategoryService {
         return categoryRepository.findAll();
     }
 
-    public Category updateCategory(UUID id, Category category) {
-        category.setId(id);
-        return categoryRepository.save(category);
+    public Category updateCategory(UUID id, Category update) {
+        Category existing = categoryRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Category " + id + " not found"));
+        existing.setName(update.getName());
+        existing.setDescription(update.getDescription());
+        existing.setIcon(update.getIcon());
+        return categoryRepository.save(existing);
     }
 
     public void deleteCategory(UUID id) {
@@ -48,8 +54,8 @@ public class CategoryService {
 
     @Transactional(readOnly = true)
     public List<Place> getPlacesByCategoryId(UUID id) {
-        Category category = categoryRepository.findById(id)
+        categoryRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Category " + id + " not found"));
-        return new java.util.ArrayList<>(category.getPlaces());
+        return placeRepository.findByCategoryId(id);
     }
 }

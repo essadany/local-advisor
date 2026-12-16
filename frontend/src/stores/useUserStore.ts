@@ -75,11 +75,11 @@ export const useUserStore = defineStore('userStore', {
       }
     },
 
-    async fetchFavorites(user_id: string) {
+    async fetchFavorites() {
       this.loading = true;
       this.error = null;
       try {
-        this.favorites = await userApi.fetchFavorites(user_id);
+        this.favorites = await userApi.fetchFavorites();
       } catch (error: unknown) {
         if (error instanceof Error) {
           this.error = error.message;
@@ -93,11 +93,10 @@ export const useUserStore = defineStore('userStore', {
 
     async addPlaceToFavorites(place_id: string) {
       try {
-        if (this.user?.id !== undefined) {
-          await userApi.createFavorite(this.user.id, place_id);
-        } else {
+        if (!this.user?.id) {
           throw new Error("User ID is undefined");
         }
+        await userApi.createFavorite(place_id);
         const place = await placeApi.getPlaceById(place_id);
         if (place) {
           this.favorites.push(place);
@@ -114,7 +113,7 @@ export const useUserStore = defineStore('userStore', {
     async removePlaceFromFavorites(place_id: string) {
       if (!this.user) return;
       try {
-        await userApi.deleteFavorite(this.user.id, place_id);
+        await userApi.deleteFavorite(place_id);
         this.favorites = this.favorites.filter(fav => fav.id !== place_id);
       }
       catch (error: unknown) {

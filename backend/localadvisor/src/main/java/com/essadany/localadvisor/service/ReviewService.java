@@ -1,14 +1,16 @@
 package com.essadany.localadvisor.service;
 
-import com.essadany.localadvisor.exception.BadRequestException;
+import com.essadany.localadvisor.dto.ReviewRequest;
 import com.essadany.localadvisor.exception.ResourceNotFoundException;
 import com.essadany.localadvisor.model.Place;
 import com.essadany.localadvisor.model.Review;
+import com.essadany.localadvisor.model.Role;
 import com.essadany.localadvisor.model.User;
 import com.essadany.localadvisor.repository.PlaceRepository;
 import com.essadany.localadvisor.repository.ReviewRepository;
 import com.essadany.localadvisor.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,19 +26,13 @@ public class ReviewService {
     private final UserRepository userRepository;
     private final PlaceRepository placeRepository;
 
-    public Review createReview(Review review) {
-        if (review.getUser() == null || review.getUser().getId() == null) {
-            throw new BadRequestException("A review requires a user id");
-        }
-        if (review.getPlace() == null || review.getPlace().getId() == null) {
-            throw new BadRequestException("A review requires a place id");
-        }
-        User user = userRepository.findById(review.getUser().getId())
-                .orElseThrow(() -> new ResourceNotFoundException("User " + review.getUser().getId() + " not found"));
-        Place place = placeRepository.findById(review.getPlace().getId())
-                .orElseThrow(() -> new ResourceNotFoundException("Place " + review.getPlace().getId() + " not found"));
-        review.setId(null);
-        review.setUser(user);
+    public Review createReview(ReviewRequest request, User currentUser) {
+        Place place = placeRepository.findById(request.placeId())
+                .orElseThrow(() -> new ResourceNotFoundException("Place " + request.placeId() + " not found"));
+        Review review = new Review();
+        review.setContent(request.content());
+        review.setRating(request.rating());
+        review.setUser(currentUser);
         review.setPlace(place);
         return reviewRepository.save(review);
     }
@@ -44,7 +40,7 @@ public class ReviewService {
     @Transactional(readOnly = true)
     public List<Review> getReviews(UUID placeId, UUID userId) {
         if (placeId != null) {
-            return reviewRepository.findByPlacePlaceId(placeId);
+            return reviewRepository.findByPlaceId(placeId);
         }
         if (userId != null) {
             return reviewRepository.findByUserId(userId);
@@ -52,31 +48,35 @@ public class ReviewService {
         return reviewRepository.findAll();
     }
 
-    public void deleteReview(UUID id) {
-        reviewRepository.deleteById(id);
-    }
-
-    public Review updateReview(UUID id, Review update) {
+    public void deleteReview(UUID id, User currentUser) {
         Review existing = reviewRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Review " + id + " not found"));
+        requireOwnerOrAdmin(currentUser, existing);
+        reviewRepository.delete(existing);
+    }
 
-        existing.setContent(update.getContent());
-        existing.setRating(update.getRating());
-
-        if (update.getUser() != null && update.getUser().getId() != null) {
-            existing.setUser(userRepository.findById(update.getUser().getId())
-                    .orElseThrow(() -> new ResourceNotFoundException("User " + update.getUser().getId() + " not found")));
+    public Review updateReview(UUID id, ReviewRequest request, User currentUser) {
+        Review existing = reviewRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Review " + id + " not found"));
+        requireOwnerOrAdmin(currentUser, existing);
+        existing.setContent(request.content());
+        existing.setRating(request.rating());
+        if (!existing.getPlace().getId().equals(request.placeId())) {
+            Place place = placeRepository.findById(request.placeId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Place " + request.placeId() + " not found"));
+            existing.setPlace(place);
         }
-        if (update.getPlace() != null && update.getPlace().getId() != null) {
-            existing.setPlace(placeRepository.findById(update.getPlace().getId())
-                    .orElseThrow(() -> new ResourceNotFoundException("Place " + update.getPlace().getId() + " not found")));
-        }
-
         return reviewRepository.save(existing);
     }
 
     @Transactional(readOnly = true)
     public Optional<Review> getReviewById(UUID id) {
         return reviewRepository.findById(id);
+    }
+
+    private void requireOwnerOrAdmin(User currentUser, Review review) {
+        if (currentUser.getRole() != Role.ADMIN && !review.getUser().getId().equals(currentUser.getId())) {
+            throw new AccessDeniedException("You cannot modify this review");
+        }
     }
 }

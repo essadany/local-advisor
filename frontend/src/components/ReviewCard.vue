@@ -5,8 +5,8 @@
             <div class="flex items-center mb-4">
               <img src="" alt="" class="w-12 h-12 rounded-full mr-4">
               <div>
-                <h4 class="font-semibold">{{ review.user.name }}</h4>
-                <p class="text-sm text-gray-500">à propos de <span class="font-medium text-emerald-600">{{ review.place.name }}</span></p>
+                <h4 class="font-semibold">{{ review.author?.name || 'Utilisateur' }}</h4>
+                <p class="text-sm text-gray-500">Avis</p>
               </div>
             </div>
             <div class="flex text-yellow-400 mb-2">

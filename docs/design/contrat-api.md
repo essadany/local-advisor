@@ -89,20 +89,27 @@ Endpoints admin optionnels (seulement si besoin confirmé) : `GET /users` pagin�
 - **Erreurs** : mapper `AccessDeniedException` en 403; JWT invalide/expiré en 401; validation 400.
 - **Compatibilité** : ajout champ non cassant; suppression/renommage cassant = dépréciation/version.
 
+### Formes DTO (step-03, implémenté)
+
+- `CategoryResponse`: `{id,name,description,icon}`
+- `PlaceResponse`: `{id,name,address,city,country,website,phone,zip,description,ratingAvg,ratingCount,category:{id,name,description,icon},createdAt,updatedAt}`
+- `ReviewResponse`: `{id,placeId,author:{id,name},content,rating,createdAt,updatedAt}` (pas d'objet User complet)
+- `ImageResponse`: `{id,url,placeId,userId,createdAt}`
+- `UserResponse`: `{id,name,email,role,createdAt,updatedAt}` (jamais de password)
+- Mutations : `PlaceRequest` (`categoryId`), `ReviewRequest` (`placeId,content,rating`, user pris du JWT), `ImageRequest` (`placeId,imageUrl`, user pris du JWT), `FavoriteRequest` (`placeId`).
+
 ## 4. Écarts actuels connus
 
-- `POST /reviews` accepte entité `Review` + `user.id` body.
-- `POST /images` accepte `userId` body.
-- `/users/{userId}/favorites` fait confiance au chemin.
-- `GET /users` expose tous les users sans politique claire.
-- Pas de pagination/filtres côté API.
-- Pas d'OpenAPI généré/publié en CI.
-- Pas de `403` standardisé pour accès interdit.
+- Pagination/filtres implémentés sur `GET /places` (`page,size,sort` whitelisté, `categoryId,q,city,country`); autres listes encore en tableau simple.
+- `/users/{userId}/favorites` conservé pour compat mais protégé (self/admin) ; préférer `/users/me/favorites`.
+- OpenAPI généré par springdoc et smoke-testé (`/v3/api-docs`), pas encore publié en CI.
+- Types TS front encore écrits à la main (génération depuis OpenAPI à planifier).
+- Tests contrat 401/403/404 couverts pour places ; à étendre reviews/images/users.
 
 ## 5. Plan de migration
 
-1. Introduire DTO request/response + OpenAPI.
-2. Ajouter pagination avec paramètres optionnels puis défauts.
-3. Ajouter endpoints `/users/me/favorites`; garder anciens avec garde d'identité temporaire, marquer dépréciés.
-4. Rejeter `userId` client sur reviews/images.
-5. Mettre à jour frontend et tests contrat.
+1. [x] DTO request/response + validation + OpenAPI (springdoc).
+2. [x] Pagination (`page,size,sort`) sur `GET /places` ; généralisation aux autres listes à faire.
+3. [x] Endpoints `/users/me/favorites`; anciens gardés avec garde d'identité (dépréciation à documenter).
+4. [x] Rejeter `userId` client sur reviews/images (identité JWT).
+5. [x] Mettre à jour frontend restant (PlaceDetails) et tests contrat 401/403/404 (places).

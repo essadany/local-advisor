@@ -42,16 +42,26 @@ public class SecurityConfig {
                 .httpBasic(AbstractHttpConfigurer::disable)
                 .formLogin(AbstractHttpConfigurer::disable)
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .exceptionHandling(exception -> exception.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
-                .authorizeHttpRequests( auth ->
-                        auth.requestMatchers("/api/v1/auth/**").permitAll()
+                .exceptionHandling(exception -> exception
+                        .authenticationEntryPoint((request, response, authException) -> {
+                            response.setStatus(HttpStatus.UNAUTHORIZED.value());
+                            response.setContentType("application/json");
+                            response.getWriter().write("{\"error\":{\"status\":401,\"code\":\"unauthorized\",\"message\":\"Authentication required\",\"path\":\"" + request.getRequestURI() + "\",\"retryable\":false,\"timestamp\":\"" + java.time.Instant.now() + "\"}}");
+                        })
+                        .accessDeniedHandler((request, response, accessDeniedException) -> {
+                            response.setStatus(HttpStatus.FORBIDDEN.value());
+                            response.setContentType("application/json");
+                            response.getWriter().write("{\"error\":{\"status\":403,\"code\":\"forbidden\",\"message\":\"Access denied\",\"path\":\"" + request.getRequestURI() + "\",\"retryable\":false,\"timestamp\":\"" + java.time.Instant.now() + "\"}}");
+                        }))
+                .authorizeHttpRequests(auth -> auth.requestMatchers("/api/v1/auth/**").permitAll()
                         .requestMatchers(HttpMethod.GET,
                                 "/api/v1/places/**",
-                                "/api/v1/categories",
+                                "/api/v1/categories/**",
                                 "/api/v1/reviews/**",
-                                "/api/v1/images/**","/swagger-ui.html",
-                                        "/swagger-ui/**",
-                                        "/v3/api-docs/**").permitAll()
+                                "/api/v1/images/**",
+                                "/swagger-ui.html",
+                                "/swagger-ui/**",
+                                "/v3/api-docs/**").permitAll()
                         .anyRequest().authenticated())
                 .addFilterBefore(new JwtFilter(customUserDetailsService, jwtUtil), UsernamePasswordAuthenticationFilter.class)
                 .build();

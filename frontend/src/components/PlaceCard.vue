@@ -6,7 +6,7 @@
         <h2 class="text-lg font-bold text-gray-800">{{ lieu.name }}</h2>
         <div class="flex items-center">
           <StarIcon class="h-5 w-5 text-yellow-500" />
-          <span class="ml-1 text-gray-700">{{ lieu.rating }}</span>
+          <span class="ml-1 text-gray-700">{{ lieu.ratingAvg ?? '-' }}</span>
         </div>
       </div>
       <p class="text-gray-600 text-sm mt-1">{{ lieu.address }}</p>

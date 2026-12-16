@@ -1,10 +1,16 @@
 package com.essadany.localadvisor.controller;
 
+import com.essadany.localadvisor.dto.DtoMapper;
+import com.essadany.localadvisor.dto.ReviewRequest;
+import com.essadany.localadvisor.dto.ReviewResponse;
 import com.essadany.localadvisor.exception.ResourceNotFoundException;
 import com.essadany.localadvisor.model.Review;
+import com.essadany.localadvisor.service.CurrentUserService;
 import com.essadany.localadvisor.service.ReviewService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -24,36 +30,36 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class ReviewController {
     private final ReviewService reviewService;
+    private final CurrentUserService currentUserService;
 
     @GetMapping
-    public List<Review> getReviews(
+    public List<ReviewResponse> getReviews(
             @RequestParam(required = false) UUID placeId,
             @RequestParam(required = false) UUID userId) {
-        return reviewService.getReviews(placeId, userId);
+        return reviewService.getReviews(placeId, userId).stream().map(DtoMapper::toResponse).toList();
     }
 
     @GetMapping("/{id}")
-    public Review getReview(@PathVariable UUID id) {
-        return reviewService.getReviewById(id)
+    public ReviewResponse getReview(@PathVariable UUID id) {
+        Review review = reviewService.getReviewById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Review " + id + " not found"));
+        return DtoMapper.toResponse(review);
     }
 
     @PostMapping
-    public ResponseEntity<Review> createReview(@RequestBody Review review) {
-        Review created = reviewService.createReview(review);
-        return ResponseEntity.created(URI.create("/api/v1/reviews/" + created.getId())).body(created);
+    public ResponseEntity<ReviewResponse> createReview(@Valid @RequestBody ReviewRequest request, Authentication authentication) {
+        Review created = reviewService.createReview(request, currentUserService.requireUser(authentication));
+        return ResponseEntity.created(URI.create("/api/v1/reviews/" + created.getId())).body(DtoMapper.toResponse(created));
     }
 
     @PutMapping("/{id}")
-    public Review updateReview(@PathVariable UUID id, @RequestBody Review review) {
-        getReview(id);
-        return reviewService.updateReview(id, review);
+    public ReviewResponse updateReview(@PathVariable UUID id, @Valid @RequestBody ReviewRequest request, Authentication authentication) {
+        return DtoMapper.toResponse(reviewService.updateReview(id, request, currentUserService.requireUser(authentication)));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteReview(@PathVariable UUID id) {
-        getReview(id);
-        reviewService.deleteReview(id);
+    public ResponseEntity<Void> deleteReview(@PathVariable UUID id, Authentication authentication) {
+        reviewService.deleteReview(id, currentUserService.requireUser(authentication));
         return ResponseEntity.noContent().build();
     }
 }

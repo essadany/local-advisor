@@ -4,9 +4,10 @@ import type { Place } from './placeApi'
 export interface User {
   id: string
   email: string
-  password: string
   name: string
   role: string
+  createdAt: string | null
+  updatedAt: string | null
 }
 
 const { token } = useAuth()
@@ -59,16 +60,16 @@ export const userApi = {
     if (!response.ok) throw new Error("Erreur lors de la suppression de l'utilisateur")
   },
 
-  fetchFavorites: async (user_id: string): Promise<Place[]> => {
-    const response = await fetch(`/api/v1/users/${user_id}/favorites`, {
+  fetchFavorites: async (): Promise<Place[]> => {
+    const response = await fetch('/api/v1/users/me/favorites', {
       headers: { Authorization: `Bearer ${token.value}` },
     })
     if (!response.ok) throw new Error('Erreur lors du chargement des Favorites')
     return await response.json()
   },
 
-  createFavorite: async (user_id: string, place_id: string): Promise<void> => {
-    const response = await fetch(`/api/v1/users/${user_id}/favorites`, {
+  createFavorite: async (place_id: string): Promise<void> => {
+    const response = await fetch('/api/v1/users/me/favorites', {
       method: 'POST',
       headers: authHeaders(),
       body: JSON.stringify({ placeId: place_id }),
@@ -76,8 +77,8 @@ export const userApi = {
     if (!response.ok) throw new Error('Erreur lors de la création du Favorite')
   },
 
-  deleteFavorite: async (user_id: string, place_id: string): Promise<void> => {
-    const response = await fetch(`/api/v1/users/${user_id}/favorites/${place_id}`, {
+  deleteFavorite: async (place_id: string): Promise<void> => {
+    const response = await fetch(`/api/v1/users/me/favorites/${place_id}`, {
       method: 'DELETE',
       headers: { Authorization: `Bearer ${token.value}` },
     })

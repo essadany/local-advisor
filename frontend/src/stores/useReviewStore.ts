@@ -1,5 +1,5 @@
 import { defineStore } from "pinia";
-import { reviewApi, type Review } from "@/api/reviewApi";
+import { reviewApi, type Review, type CreateReviewPayload } from "@/api/reviewApi";
 import { ref } from "vue";
 
 export const useReviewStore = defineStore("review", {
@@ -61,7 +61,7 @@ export const useReviewStore = defineStore("review", {
       }
     },
 
-    async createReview(review: Review) {
+    async createReview(review: CreateReviewPayload) {
       this.loading = true;
       this.error = null;
       try {
@@ -82,10 +82,14 @@ export const useReviewStore = defineStore("review", {
       this.loading = true;
       this.error = null;
       try {
-        await reviewApi.updateReview(review);
+        const updated = await reviewApi.updateReview(review.id, {
+          placeId: review.placeId,
+          content: review.content,
+          rating: review.rating,
+        });
         const index = this.reviews.findIndex((r) => r.id === review.id);
         if (index !== -1) {
-          this.reviews[index] = review;
+          this.reviews[index] = updated;
         }
       } catch (error: unknown) {
         if (error instanceof Error) {

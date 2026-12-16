@@ -13,8 +13,11 @@ export interface Place {
   phone: string | null;
   zip: string;
   description: string;
-  rating: number;
+  ratingAvg: number | null;
+  ratingCount: number;
   category: Category;
+  createdAt: string | null;
+  updatedAt: string | null;
 }
 
 export interface CreatePlacePayload {
@@ -29,6 +32,15 @@ export interface CreatePlacePayload {
   categoryId: string;
 }
 
+export interface PageResponse<T> {
+  content: T[];
+  page: number;
+  size: number;
+  totalElements: number;
+  totalPages: number;
+  sort: string;
+}
+
 const { token } = useAuth();
 
 const authHeaders = () => ({
@@ -40,7 +52,8 @@ export const placeApi = {
   getPlaces: async (): Promise<Place[]> => {
     const response = await fetch('/api/v1/places');
     if (!response.ok) throw new Error('Erreur lors du chargement des Places');
-    return await response.json();
+    const data: PageResponse<Place> | Place[] = await response.json();
+    return Array.isArray(data) ? data : data.content;
   },
 
   getPlaceById: async (id: string): Promise<Place | null> => {
@@ -63,7 +76,7 @@ export const placeApi = {
     const response = await fetch(`/api/v1/places/${place.id}`, {
       method: 'PUT',
       headers: authHeaders(),
-      body: JSON.stringify({ ...place, categoryId: place.category?.id })
+      body: JSON.stringify(place)
     });
     if (!response.ok) throw new Error('Erreur lors de la mise à jour du Place');
     return await response.json();
