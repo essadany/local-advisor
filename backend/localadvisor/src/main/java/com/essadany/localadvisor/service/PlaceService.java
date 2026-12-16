@@ -8,18 +8,24 @@ import com.essadany.localadvisor.model.User;
 import com.essadany.localadvisor.repository.CategoryRepository;
 import com.essadany.localadvisor.repository.PlaceRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 @Service
 @Transactional
 @RequiredArgsConstructor
 public class PlaceService {
+    private static final Set<String> ALLOWED_SORT = Set.of("name", "city", "country", "createdAt", "updatedAt", "ratingAvg");
     private final PlaceRepository placeRepository;
     private final CategoryRepository categoryRepository;
 
@@ -32,6 +38,11 @@ public class PlaceService {
     @Transactional(readOnly = true)
     public List<Place> getAllPlaces() {
         return placeRepository.findAll();
+    }
+
+    @Transactional(readOnly = true)
+    public Page<Place> getPlaces(UUID categoryId, String q, String city, String country, int page, int size, String sort) {
+        return placeRepository.search(emptyToNull(categoryId), emptyToNull(q), emptyToNull(city), emptyToNull(country), pageable(page, size, sort));
     }
 
     public Place updatePlace(UUID id, Place update, UUID categoryId, User currentUser) {
@@ -74,5 +85,30 @@ public class PlaceService {
         if (place.getCreatedBy() == null || !place.getCreatedBy().getId().equals(currentUser.getId())) {
             throw new AccessDeniedException("You cannot modify this place");
         }
+    }
+
+    private Pageable pageable(int page, int size, String sort) {
+        int safePage = Math.max(page, 0);
+        int safeSize = Math.min(Math.max(size, 1), 100);
+        return PageRequest.of(safePage, safeSize, parseSort(sort));
+    }
+
+    private Sort parseSort(String sort) {
+        String value = (sort == null || sort.isBlank()) ? "createdAt,desc" : sort.trim();
+        String[] parts = value.split(",", 2);
+        String property = parts[0].trim();
+        if (!ALLOWED_SORT.contains(property)) {
+            throw new IllegalArgumentException("Unsupported sort field: " + property);
+        }
+        Sort.Direction direction = parts.length > 1 ? Sort.Direction.fromString(parts[1].trim()) : Sort.Direction.ASC;
+        return Sort.by(direction, property);
+    }
+
+    private UUID emptyToNull(UUID value) {
+        return value;
+    }
+
+    private String emptyToNull(String value) {
+        return (value == null || value.isBlank()) ? null : value.trim();
     }
 }
