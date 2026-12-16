@@ -85,17 +85,15 @@ const router = createRouter({
 // Navigation guard to check authentication
 router.beforeEach((to, from, next) => {
   const loggedIn = localStorage.getItem('token') !== null;
-  const publicPages = ['/', '/login', '/register', '/about', '/contact', '/places', '/places/:id', '/categories'];
-  const authRequired = !publicPages.includes(to.path);
+  const publicPaths = ['/', '/login', '/register', '/about', '/contact', '/places', '/categories'];
+  const isPublicPlace = /^\/places\/[^/]+$/.test(to.path);
+  const authRequired = !(publicPaths.includes(to.path) || isPublicPlace);
   if (authRequired && !loggedIn) {
     next({path: '/login', query: { redirect: to.fullPath }});
   } else {
-    console.log('User is authenticated:', loggedIn);
-    console.log('Navigating to:', to.path);
     next();
   }
-}
-);
+});
 // Navigation guard to check if the user is an admin
 router.beforeEach((to, from, next) => {
   const isAdmin = localStorage.getItem('isAdmin') === 'true';

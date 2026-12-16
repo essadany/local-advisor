@@ -32,6 +32,15 @@ export interface CreatePlacePayload {
   categoryId: string;
 }
 
+export interface PageResponse<T> {
+  content: T[];
+  page: number;
+  size: number;
+  totalElements: number;
+  totalPages: number;
+  sort: string;
+}
+
 const { token } = useAuth();
 
 const authHeaders = () => ({
@@ -43,7 +52,8 @@ export const placeApi = {
   getPlaces: async (): Promise<Place[]> => {
     const response = await fetch('/api/v1/places');
     if (!response.ok) throw new Error('Erreur lors du chargement des Places');
-    return await response.json();
+    const data: PageResponse<Place> | Place[] = await response.json();
+    return Array.isArray(data) ? data : data.content;
   },
 
   getPlaceById: async (id: string): Promise<Place | null> => {
