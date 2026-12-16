@@ -100,17 +100,16 @@ Endpoints admin optionnels (seulement si besoin confirmé) : `GET /users` pagin�
 
 ## 4. Écarts actuels connus
 
-- Pagination/filtres enrichis non implémentés (réponses liste = tableau JSON simple pour l'instant).
+- Pagination/filtres implémentés sur `GET /places` (`page,size,sort` whitelisté, `categoryId,q,city,country`); autres listes encore en tableau simple.
 - `/users/{userId}/favorites` conservé pour compat mais protégé (self/admin) ; préférer `/users/me/favorites`.
-- Ownership admin/propriétaire sur places non encore appliqué (à traiter).
-- OpenAPI généré par springdoc, non encore publié/vérifié en CI.
-- `PlaceDetails.vue` front encore mock/statique (alignement UI détail à finaliser).
-- Tests contrat 401/403/404 à compléter.
+- OpenAPI généré par springdoc et smoke-testé (`/v3/api-docs`), pas encore publié en CI.
+- Types TS front encore écrits à la main (génération depuis OpenAPI à planifier).
+- Tests contrat 401/403/404 couverts pour places ; à étendre reviews/images/users.
 
 ## 5. Plan de migration
 
 1. [x] DTO request/response + validation + OpenAPI (springdoc).
-2. [ ] Pagination (`page,size,sort`) avec paramètres optionnels puis défauts.
+2. [x] Pagination (`page,size,sort`) sur `GET /places` ; généralisation aux autres listes à faire.
 3. [x] Endpoints `/users/me/favorites`; anciens gardés avec garde d'identité (dépréciation à documenter).
 4. [x] Rejeter `userId` client sur reviews/images (identité JWT).
-5. [ ] Mettre à jour frontend restant (PlaceDetails) et tests contrat.
+5. [x] Mettre à jour frontend restant (PlaceDetails) et tests contrat 401/403/404 (places).
