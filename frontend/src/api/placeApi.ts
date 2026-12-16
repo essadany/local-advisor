@@ -13,8 +13,11 @@ export interface Place {
   phone: string | null;
   zip: string;
   description: string;
-  rating: number;
+  ratingAvg: number | null;
+  ratingCount: number;
   category: Category;
+  createdAt: string | null;
+  updatedAt: string | null;
 }
 
 export interface CreatePlacePayload {
@@ -63,7 +66,7 @@ export const placeApi = {
     const response = await fetch(`/api/v1/places/${place.id}`, {
       method: 'PUT',
       headers: authHeaders(),
-      body: JSON.stringify({ ...place, categoryId: place.category?.id })
+      body: JSON.stringify(place)
     });
     if (!response.ok) throw new Error('Erreur lors de la mise à jour du Place');
     return await response.json();

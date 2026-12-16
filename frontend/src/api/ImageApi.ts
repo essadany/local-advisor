@@ -3,18 +3,21 @@ import { useAuth } from '@/composables/useAuth'
 export interface Image {
   id: string
   url: string
+  placeId: string
+  userId: string
+  createdAt: string | null
 }
 
 const { token } = useAuth()
 
-export const addImage = async (imageUrl: string, place_id: string, user_id: string): Promise<Image> => {
+export const addImage = async (imageUrl: string, place_id: string): Promise<Image> => {
   const response = await fetch('/api/v1/images', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
       Authorization: `Bearer ${token.value}`,
     },
-    body: JSON.stringify({ imageUrl, placeId: place_id, userId: user_id }),
+    body: JSON.stringify({ imageUrl, placeId: place_id }),
   })
   if (!response.ok) throw new Error("Erreur lors de la création de l'image")
   return await response.json()

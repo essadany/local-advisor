@@ -1,14 +1,23 @@
 import { useAuth } from "@/composables/useAuth";
-import type { User } from "./userApi";
-import type { Place } from "./placeApi";
+export interface UserSummary {
+  id: string;
+  name: string;
+}
 
 export interface Review {
   id: string;
-  user: User;
-  place: Place;
+  placeId: string;
+  author: UserSummary | null;
   rating: number;
   content: string;
-  createdAt: string;
+  createdAt: string | null;
+  updatedAt: string | null;
+}
+
+export interface CreateReviewPayload {
+  placeId: string;
+  content: string;
+  rating: number;
 }
 
 const { token } = useAuth();
@@ -48,7 +57,7 @@ export const reviewApi = {
     return await response.json();
   },
 
-  createReview: async (review: Review): Promise<Review> => {
+  createReview: async (review: CreateReviewPayload): Promise<Review> => {
     const response = await fetch('/api/v1/reviews', {
       method: 'POST',
       headers: authHeaders(),
@@ -58,8 +67,8 @@ export const reviewApi = {
     return await response.json();
   },
 
-  updateReview: async (review: Review): Promise<Review> => {
-    const response = await fetch(`/api/v1/reviews/${review.id}`, {
+  updateReview: async (id: string, review: CreateReviewPayload): Promise<Review> => {
+    const response = await fetch(`/api/v1/reviews/${id}`, {
       method: 'PUT',
       headers: authHeaders(),
       body: JSON.stringify(review)

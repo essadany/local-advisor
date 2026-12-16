@@ -212,7 +212,7 @@ const filteredLieux = computed(() => {
   }
 
   // Filtre par note minimale
-  result = result.filter(lieu => lieu.rating >= minRating.value);
+  result = result.filter(lieu => (lieu.ratingAvg ?? 0) >= minRating.value);
 
   return result;
 });
