@@ -48,7 +48,11 @@ public class JShellConsole {
         System.out.println("    favoriteRepo.findAll().stream().filter(f -> f.getUser().getEmail().contains(\"test\")).toList()");
         System.out.println();
 
-        JavaShellToolBuilder.builder()
-                .start(new String[]{"--startup", startup.toString(), "--execution", "local"});
+        try {
+            JavaShellToolBuilder.builder()
+                    .start(new String[]{"--startup", startup.toString(), "--execution", "local"});
+        } finally {
+            ctx.close();
+        }
     }
 }
