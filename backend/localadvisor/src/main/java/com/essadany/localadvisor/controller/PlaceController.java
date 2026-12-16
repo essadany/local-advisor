@@ -5,6 +5,7 @@ import com.essadany.localadvisor.dto.PlaceRequest;
 import com.essadany.localadvisor.dto.PlaceResponse;
 import com.essadany.localadvisor.exception.ResourceNotFoundException;
 import com.essadany.localadvisor.model.Place;
+import com.essadany.localadvisor.service.CurrentUserService;
 import com.essadany.localadvisor.service.PlaceService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -27,6 +28,7 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class PlaceController {
     private final PlaceService placeService;
+    private final CurrentUserService currentUserService;
 
     @GetMapping
     public List<PlaceResponse> getPlaces() {
@@ -42,20 +44,19 @@ public class PlaceController {
 
     @PostMapping
     public ResponseEntity<PlaceResponse> createPlace(@Valid @RequestBody PlaceRequest request) {
-        Place created = placeService.createPlace(toPlace(request), request.categoryId());
+        Place created = placeService.createPlace(toPlace(request), request.categoryId(), currentUserService.requireCurrentUser());
         return ResponseEntity.created(URI.create("/api/v1/places/" + created.getId())).body(DtoMapper.toResponse(created));
     }
 
     @PutMapping("/{id}")
     public PlaceResponse updatePlace(@PathVariable UUID id, @Valid @RequestBody PlaceRequest request) {
-        getPlace(id);
-        return DtoMapper.toResponse(placeService.updatePlace(id, toPlace(request), request.categoryId()));
+        Place updated = placeService.updatePlace(id, toPlace(request), request.categoryId(), currentUserService.requireCurrentUser());
+        return DtoMapper.toResponse(updated);
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deletePlace(@PathVariable UUID id) {
-        getPlace(id);
-        placeService.deletePlace(id);
+        placeService.deletePlace(id, currentUserService.requireCurrentUser());
         return ResponseEntity.noContent().build();
     }
 
