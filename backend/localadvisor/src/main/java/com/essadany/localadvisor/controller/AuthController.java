@@ -10,6 +10,7 @@ import com.essadany.localadvisor.model.User;
 import com.essadany.localadvisor.service.UserService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -30,6 +31,9 @@ public class AuthController {
     private final JwtUtil jwtUtil;
     private final AuthenticationManager authenticationManager;
 
+    @Value("${app.token-duration}")
+    private long tokenDuration;
+
     @PostMapping("/register")
     public ResponseEntity<AuthResponse> register(@Valid @RequestBody RegisterRequest request) {
         if (userService.getUserByEmail(request.email()).isPresent()) {
@@ -44,13 +48,13 @@ public class AuthController {
         userService.saveUser(user);
 
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(AuthResponse.bearer(jwtUtil.generateToken(user.getEmail())));
+                .body(AuthResponse.bearer(jwtUtil.generateToken(user.getEmail()), tokenDuration));
     }
 
     @PostMapping("/login")
     public ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest request) {
         Authentication authentication = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(request.email(), request.password()));
-        return ResponseEntity.ok(AuthResponse.bearer(jwtUtil.generateToken(authentication.getName())));
+        return ResponseEntity.ok(AuthResponse.bearer(jwtUtil.generateToken(authentication.getName()), tokenDuration));
     }
 }

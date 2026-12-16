@@ -1,6 +1,8 @@
 package com.essadany.localadvisor.controller;
 
+import com.essadany.localadvisor.dto.DtoMapper;
 import com.essadany.localadvisor.dto.PlaceRequest;
+import com.essadany.localadvisor.dto.PlaceResponse;
 import com.essadany.localadvisor.exception.ResourceNotFoundException;
 import com.essadany.localadvisor.model.Place;
 import com.essadany.localadvisor.service.PlaceService;
@@ -27,26 +29,27 @@ public class PlaceController {
     private final PlaceService placeService;
 
     @GetMapping
-    public List<Place> getPlaces() {
-        return placeService.getAllPlaces();
+    public List<PlaceResponse> getPlaces() {
+        return placeService.getAllPlaces().stream().map(DtoMapper::toResponse).toList();
     }
 
     @GetMapping("/{id}")
-    public Place getPlace(@PathVariable UUID id) {
-        return placeService.getPlaceById(id)
+    public PlaceResponse getPlace(@PathVariable UUID id) {
+        Place place = placeService.getPlaceById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Place " + id + " not found"));
+        return DtoMapper.toResponse(place);
     }
 
     @PostMapping
-    public ResponseEntity<Place> createPlace(@Valid @RequestBody PlaceRequest request) {
+    public ResponseEntity<PlaceResponse> createPlace(@Valid @RequestBody PlaceRequest request) {
         Place created = placeService.createPlace(toPlace(request), request.categoryId());
-        return ResponseEntity.created(URI.create("/api/v1/places/" + created.getId())).body(created);
+        return ResponseEntity.created(URI.create("/api/v1/places/" + created.getId())).body(DtoMapper.toResponse(created));
     }
 
     @PutMapping("/{id}")
-    public Place updatePlace(@PathVariable UUID id, @Valid @RequestBody PlaceRequest request) {
+    public PlaceResponse updatePlace(@PathVariable UUID id, @Valid @RequestBody PlaceRequest request) {
         getPlace(id);
-        return placeService.updatePlace(id, toPlace(request), request.categoryId());
+        return DtoMapper.toResponse(placeService.updatePlace(id, toPlace(request), request.categoryId()));
     }
 
     @DeleteMapping("/{id}")

@@ -1,12 +1,16 @@
 package com.essadany.localadvisor.controller;
 
+import com.essadany.localadvisor.dto.DtoMapper;
 import com.essadany.localadvisor.dto.ImageRequest;
+import com.essadany.localadvisor.dto.ImageResponse;
 import com.essadany.localadvisor.exception.ResourceNotFoundException;
 import com.essadany.localadvisor.model.Image;
+import com.essadany.localadvisor.service.CurrentUserService;
 import com.essadany.localadvisor.service.ImageService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -25,30 +29,31 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class ImageController {
     private final ImageService imageService;
+    private final CurrentUserService currentUserService;
 
     @GetMapping
-    public List<Image> getImages(
+    public List<ImageResponse> getImages(
             @RequestParam(required = false) UUID placeId,
             @RequestParam(required = false) UUID userId) {
-        return imageService.getImages(placeId, userId);
+        return imageService.getImages(placeId, userId).stream().map(DtoMapper::toResponse).toList();
     }
 
     @GetMapping("/{id}")
-    public Image getImage(@PathVariable UUID id) {
-        return imageService.getImageById(id)
+    public ImageResponse getImage(@PathVariable UUID id) {
+        Image image = imageService.getImageById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Image " + id + " not found"));
+        return DtoMapper.toResponse(image);
     }
 
     @PostMapping
-    public ResponseEntity<Image> createImage(@Valid @RequestBody ImageRequest request) {
-        Image created = imageService.createImage(request.placeId(), request.userId(), request.imageUrl());
-        return ResponseEntity.created(URI.create("/api/v1/images/" + created.getId())).body(created);
+    public ResponseEntity<ImageResponse> createImage(@Valid @RequestBody ImageRequest request, Authentication authentication) {
+        Image created = imageService.createImage(request.placeId(), currentUserService.requireUser(authentication), request.imageUrl());
+        return ResponseEntity.created(URI.create("/api/v1/images/" + created.getId())).body(DtoMapper.toResponse(created));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteImage(@PathVariable UUID id) {
-        getImage(id);
-        imageService.deleteImage(id);
+    public ResponseEntity<Void> deleteImage(@PathVariable UUID id, Authentication authentication) {
+        imageService.deleteImage(id, currentUserService.requireUser(authentication));
         return ResponseEntity.noContent().build();
     }
 }

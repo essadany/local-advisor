@@ -30,10 +30,19 @@ public class PlaceService {
         return placeRepository.findAll();
     }
 
-    public Place updatePlace(UUID id, Place place, UUID categoryId) {
-        place.setId(id);
-        place.setCategory(resolveCategory(categoryId));
-        return placeRepository.save(place);
+    public Place updatePlace(UUID id, Place update, UUID categoryId) {
+        Place existing = placeRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Place " + id + " not found"));
+        existing.setName(update.getName());
+        existing.setAddress(update.getAddress());
+        existing.setCity(update.getCity());
+        existing.setCountry(update.getCountry());
+        existing.setWebsite(update.getWebsite());
+        existing.setPhone(update.getPhone());
+        existing.setZip(update.getZip());
+        existing.setDescription(update.getDescription());
+        existing.setCategory(resolveCategory(categoryId));
+        return placeRepository.save(existing);
     }
 
     public void deletePlace(UUID id) {

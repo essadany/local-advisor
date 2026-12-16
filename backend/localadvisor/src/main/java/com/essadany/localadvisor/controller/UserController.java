@@ -1,12 +1,15 @@
 package com.essadany.localadvisor.controller;
 
-import com.essadany.localadvisor.exception.ResourceNotFoundException;
+import com.essadany.localadvisor.dto.DtoMapper;
+import com.essadany.localadvisor.dto.UserResponse;
+import com.essadany.localadvisor.dto.UserUpdateRequest;
 import com.essadany.localadvisor.model.User;
+import com.essadany.localadvisor.service.CurrentUserService;
 import com.essadany.localadvisor.service.UserService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -23,43 +26,44 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class UserController {
     private final UserService userService;
-    private final PasswordEncoder passwordEncoder;
+    private final CurrentUserService currentUserService;
 
     @GetMapping
-    public List<User> getUsers() {
-        return userService.getAllUsers();
+    public List<UserResponse> getUsers(Authentication authentication) {
+        currentUserService.requireUser(authentication);
+        if (!currentUserService.isAdmin(authentication)) {
+            throw new org.springframework.security.access.AccessDeniedException("Admin role required");
+        }
+        return userService.getAllUsers().stream().map(DtoMapper::toResponse).toList();
     }
 
     @GetMapping("/me")
-    public User getCurrentUser(Authentication authentication) {
-        return userService.getUserByEmail(authentication.getName())
-                .orElseThrow(() -> new ResourceNotFoundException("Authenticated user not found"));
+    public UserResponse getCurrentUser(Authentication authentication) {
+        return DtoMapper.toResponse(currentUserService.requireUser(authentication));
     }
 
     @GetMapping("/{id}")
-    public User getUser(@PathVariable UUID id) {
-        return userService.getUserById(id);
+    public UserResponse getUser(@PathVariable UUID id, Authentication authentication) {
+        currentUserService.requireSelfOrAdmin(authentication, id);
+        return DtoMapper.toResponse(userService.getUserById(id));
     }
 
     @PutMapping("/{id}")
-    public User updateUser(@PathVariable UUID id, @RequestBody User update) {
+    public UserResponse updateUser(@PathVariable UUID id, @Valid @RequestBody UserUpdateRequest request, Authentication authentication) {
+        currentUserService.requireSelfOrAdmin(authentication, id);
         User existing = userService.getUserById(id);
-
-        if (update.getName() != null) {
-            existing.setName(update.getName());
+        if (request.name() != null) {
+            existing.setName(request.name());
         }
-        if (update.getEmail() != null) {
-            existing.setEmail(update.getEmail());
+        if (request.email() != null) {
+            existing.setEmail(request.email());
         }
-        if (update.getPassword() != null && !update.getPassword().isBlank()) {
-            existing.setPassword(passwordEncoder.encode(update.getPassword()));
-        }
-
-        return userService.updateUser(existing);
+        return DtoMapper.toResponse(userService.updateUser(existing));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteUser(@PathVariable UUID id) {
+    public ResponseEntity<Void> deleteUser(@PathVariable UUID id, Authentication authentication) {
+        currentUserService.requireSelfOrAdmin(authentication, id);
         userService.getUserById(id);
         userService.deleteUser(id);
         return ResponseEntity.noContent().build();

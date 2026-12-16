@@ -1,12 +1,19 @@
 package com.essadany.localadvisor.controller;
 
+import com.essadany.localadvisor.dto.CategoryRequest;
+import com.essadany.localadvisor.dto.CategoryResponse;
+import com.essadany.localadvisor.dto.DtoMapper;
+import com.essadany.localadvisor.dto.PlaceResponse;
 import com.essadany.localadvisor.exception.ConflictException;
 import com.essadany.localadvisor.exception.ResourceNotFoundException;
 import com.essadany.localadvisor.model.Category;
-import com.essadany.localadvisor.model.Place;
 import com.essadany.localadvisor.service.CategoryService;
+import com.essadany.localadvisor.service.CurrentUserService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -25,42 +32,61 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class CategoryController {
     private final CategoryService categoryService;
+    private final CurrentUserService currentUserService;
 
     @GetMapping
-    public List<Category> getCategories() {
-        return categoryService.getAllCategories();
+    public List<CategoryResponse> getCategories() {
+        return categoryService.getAllCategories().stream().map(DtoMapper::toResponse).toList();
     }
 
     @GetMapping("/{id}")
-    public Category getCategory(@PathVariable UUID id) {
-        return categoryService.getCategoryById(id)
+    public CategoryResponse getCategory(@PathVariable UUID id) {
+        Category category = categoryService.getCategoryById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Category " + id + " not found"));
+        return DtoMapper.toResponse(category);
     }
 
     @GetMapping("/{id}/places")
-    public List<Place> getCategoryPlaces(@PathVariable UUID id) {
-        return categoryService.getPlacesByCategoryId(id);
+    public List<PlaceResponse> getCategoryPlaces(@PathVariable UUID id) {
+        return categoryService.getPlacesByCategoryId(id).stream().map(DtoMapper::toResponse).toList();
     }
 
     @PostMapping
-    public ResponseEntity<Category> createCategory(@RequestBody Category category) {
-        if (categoryService.getCategoryByName(category.getName()).isPresent()) {
-            throw new ConflictException("Category '" + category.getName() + "' already exists");
+    public ResponseEntity<CategoryResponse> createCategory(@Valid @RequestBody CategoryRequest request, Authentication authentication) {
+        requireAdmin(authentication);
+        if (categoryService.getCategoryByName(request.name()).isPresent()) {
+            throw new ConflictException("Category '" + request.name() + "' already exists");
         }
+        Category category = new Category();
+        category.setName(request.name());
+        category.setDescription(request.description());
+        category.setIcon(request.icon());
         Category created = categoryService.createCategory(category);
-        return ResponseEntity.created(URI.create("/api/v1/categories/" + created.getId())).body(created);
+        return ResponseEntity.created(URI.create("/api/v1/categories/" + created.getId())).body(DtoMapper.toResponse(created));
     }
 
     @PutMapping("/{id}")
-    public Category updateCategory(@PathVariable UUID id, @RequestBody Category category) {
+    public CategoryResponse updateCategory(@PathVariable UUID id, @Valid @RequestBody CategoryRequest request, Authentication authentication) {
+        requireAdmin(authentication);
         getCategory(id);
-        return categoryService.updateCategory(id, category);
+        Category category = new Category();
+        category.setName(request.name());
+        category.setDescription(request.description());
+        category.setIcon(request.icon());
+        return DtoMapper.toResponse(categoryService.updateCategory(id, category));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteCategory(@PathVariable UUID id) {
+    public ResponseEntity<Void> deleteCategory(@PathVariable UUID id, Authentication authentication) {
+        requireAdmin(authentication);
         getCategory(id);
         categoryService.deleteCategory(id);
         return ResponseEntity.noContent().build();
+    }
+
+    private void requireAdmin(Authentication authentication) {
+        if (!currentUserService.isAdmin(authentication)) {
+            throw new AccessDeniedException("Admin role required");
+        }
     }
 }
