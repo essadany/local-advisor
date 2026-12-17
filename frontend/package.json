@@ -13,7 +13,9 @@
     "build-only": "vite build",
     "type-check": "vue-tsc --build",
     "lint": "eslint . --fix",
-    "format": "prettier --write src/"
+    "format": "prettier --write src/",
+    "api:spec": "curl -sf http://localhost:8080/v3/api-docs -o openapi.json",
+    "api:types": "openapi-ts"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",
