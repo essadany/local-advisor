@@ -202,7 +202,7 @@ const filteredLieux = computed(() => {
     const query = searchQuery.value.toLowerCase();
     result = result.filter(lieu =>
       lieu.name.toLowerCase().includes(query) ||
-      lieu.description.toLowerCase().includes(query)
+      (lieu.description ?? '').toLowerCase().includes(query)
     );
   }
 

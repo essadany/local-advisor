@@ -1,7 +1,7 @@
 <template>
   <div class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow">
     <div class="relative h-48">
-      <img :src="categorie.icon" :alt="categorie.name" class="w-full h-full object-cover" />
+      <img :src="categorie.icon ?? undefined" :alt="categorie.name" class="w-full h-full object-cover" />
       <div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent flex items-end">
         <div class="p-6 w-full">
           <div class="flex items-center justify-between">
@@ -39,10 +39,10 @@
 </template>
 
 <script setup lang="ts">
-import type { Category } from '@/api/categoryApi';
+import type { CategoryResponse } from '@/api/generated/types.gen';
 import { ArrowRightIcon } from 'lucide-vue-next';
 import { defineProps } from 'vue';
 
-defineProps<{ categorie: Category }>()
+defineProps<{ categorie: CategoryResponse }>()
 
 </script>

@@ -1,15 +1,24 @@
 import { defineStore } from "pinia";
 import { ref } from "vue";
-import { userApi, type User } from "@/api/userApi";
-import { placeApi, type Place } from "@/api/placeApi";
+import {
+  addMyFavorite,
+  deleteUser,
+  getCurrentUser,
+  getMyFavorites,
+  getPlace,
+  getUsers,
+  removeMyFavorite,
+  updateUser,
+} from "@/api/generated/sdk.gen";
+import type { PlaceResponse, UserResponse } from "@/api/generated/types.gen";
 import { useAuth } from "@/composables/useAuth";
 
 const {username} = useAuth()
 export const useUserStore = defineStore('userStore', {
   state: () => ({
-    user: null as User | null,
-    users: ref<User[]>([]),
-    favorites: ref<Place[]>([]),
+    user: null as UserResponse | null,
+    users: ref<UserResponse[]>([]),
+    favorites: ref<PlaceResponse[]>([]),
     loading: false,
     error: null as string | null,
   }),
@@ -30,7 +39,8 @@ export const useUserStore = defineStore('userStore', {
       this.error = null;
 
       try {
-        this.users = await userApi.getUsers();
+        const { data } = await getUsers({ throwOnError: true });
+        this.users = data;
       } catch (error: unknown) {
         if (error instanceof Error) {
           this.error = error.message;
@@ -45,14 +55,19 @@ export const useUserStore = defineStore('userStore', {
     async SotreConnectedUser() {
       if (this.user) return;
       if (!username) return;
-      this.user = await userApi.getCurrentUser()
+      const { data } = await getCurrentUser({ throwOnError: true })
+      this.user = data
     },
 
-    async editUser(id: string, user: User) {
+    async editUser(id: string, user: UserResponse) {
       try {
-        await userApi.updateUser(user);
+        const { data } = await updateUser({
+          path: { id },
+          body: { name: user.name, email: user.email },
+          throwOnError: true,
+        });
         const index = this.users.findIndex(u => u.id === id);
-        if (index !== -1) this.users[index] = { ...this.users[index], ...user };
+        if (index !== -1) this.users[index] = data;
       } catch (error: unknown) {
         if (error instanceof Error) {
           this.error = error.message;
@@ -64,7 +79,7 @@ export const useUserStore = defineStore('userStore', {
 
     async removeUser(id: string) {
       try {
-        await userApi.deleteUser(id);
+        await deleteUser({ path: { id }, throwOnError: true });
         this.users = this.users.filter(user => user.id !== id);
       } catch (error: unknown) {
         if (error instanceof Error) {
@@ -79,7 +94,8 @@ export const useUserStore = defineStore('userStore', {
       this.loading = true;
       this.error = null;
       try {
-        this.favorites = await userApi.fetchFavorites();
+        const { data } = await getMyFavorites({ throwOnError: true });
+        this.favorites = data;
       } catch (error: unknown) {
         if (error instanceof Error) {
           this.error = error.message;
@@ -96,11 +112,9 @@ export const useUserStore = defineStore('userStore', {
         if (!this.user?.id) {
           throw new Error("User ID is undefined");
         }
-        await userApi.createFavorite(place_id);
-        const place = await placeApi.getPlaceById(place_id);
-        if (place) {
-          this.favorites.push(place);
-        }
+        await addMyFavorite({ body: { placeId: place_id }, throwOnError: true });
+        const { data } = await getPlace({ path: { id: place_id }, throwOnError: true });
+        this.favorites.push(data);
       } catch (error: unknown) {
         if (error instanceof Error) {
           this.error = error.message;
@@ -113,7 +127,7 @@ export const useUserStore = defineStore('userStore', {
     async removePlaceFromFavorites(place_id: string) {
       if (!this.user) return;
       try {
-        await userApi.deleteFavorite(place_id);
+        await removeMyFavorite({ path: { placeId: place_id }, throwOnError: true });
         this.favorites = this.favorites.filter(fav => fav.id !== place_id);
       }
       catch (error: unknown) {

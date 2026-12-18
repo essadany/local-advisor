@@ -1,4 +1,4 @@
-import { loginApi, registerApi } from '@/api/auth'
+import { login as loginRequest, register as registerRequest } from '@/api/generated/sdk.gen'
 import { ref } from 'vue'
 import { jwtDecode } from 'jwt-decode'
 
@@ -17,7 +17,10 @@ if (token.value) {
 export function useAuth() {
   const register = async (name: string, email: string, password: string) => {
     try {
-      const data = await registerApi(name, email, password)
+      const { data } = await registerRequest({
+        body: { name, email, password },
+        throwOnError: true,
+      })
       token.value = data.token
       return data
     } catch (error) {
@@ -28,7 +31,10 @@ export function useAuth() {
 
   const login = async (email: string, password: string) => {
     try {
-      const data = await loginApi(email, password)
+      const { data } = await loginRequest({
+        body: { email, password },
+        throwOnError: true,
+      })
       token.value = data.token
       localStorage.setItem('token', data.token)
       username.value = decodeToken(data.token)

@@ -5,7 +5,7 @@
             <div class="flex items-center mb-4">
               <img src="" alt="" class="w-12 h-12 rounded-full mr-4">
               <div>
-                <h4 class="font-semibold">{{ review.author?.name || 'Utilisateur' }}</h4>
+                <h4 class="font-semibold">{{ review.author.name || 'Utilisateur' }}</h4>
                 <p class="text-sm text-gray-500">Avis</p>
               </div>
             </div>
@@ -19,10 +19,10 @@
 </template>
 
 <script setup lang="ts">
-import type { Review } from '@/api/reviewApi';
+import type { ReviewResponse } from '@/api/generated/types.gen';
 import { Star } from 'lucide-vue-next';
 import { defineProps } from 'vue';
 
-defineProps<{ review: Review }>()
+defineProps<{ review: ReviewResponse }>()
 
 </script>

@@ -1,11 +1,12 @@
 // src/store/useStore.ts
 import { defineStore } from 'pinia';
-import { placeApi, type Place, type CreatePlacePayload } from '@/api/placeApi';
+import { createPlace, deletePlace, getPlaces } from '@/api/generated/sdk.gen';
+import type { PlaceRequest, PlaceResponse } from '@/api/generated/types.gen';
 import { ref } from 'vue';
 
 export const usePlaceStore = defineStore('place', {
   state: () => ({
-    places: ref<Place[]>([]),
+    places: ref<PlaceResponse[]>([]),
     loading: false,
     error: null as string | null,
   }),
@@ -15,7 +16,8 @@ export const usePlaceStore = defineStore('place', {
       this.loading = true;
       this.error = null;
       try {
-        this.places = await placeApi.getPlaces();
+        const { data } = await getPlaces({ throwOnError: true });
+        this.places = data.content;
       } catch (error: unknown) {
         if (error instanceof Error) {
           this.error = error.message;
@@ -27,11 +29,11 @@ export const usePlaceStore = defineStore('place', {
       }
     },
 
-    async addPlace(place: CreatePlacePayload): Promise<Place | null> {
+    async addPlace(place: PlaceRequest): Promise<PlaceResponse | null> {
       try {
-        const newPlace = await placeApi.createPlace(place);
-        this.places.push(newPlace);
-        return newPlace;
+        const { data } = await createPlace({ body: place, throwOnError: true });
+        this.places.push(data);
+        return data;
       } catch (error: unknown) {
         if (error instanceof Error) {
           this.error = error.message;
@@ -44,7 +46,7 @@ export const usePlaceStore = defineStore('place', {
 
     async removePlace(id: string) {
       try {
-        await placeApi.deletePlace(id);
+        await deletePlace({ path: { id }, throwOnError: true });
         this.places = this.places.filter((place) => place.id !== id);
       } catch (error: unknown) {
         if (error instanceof Error) {

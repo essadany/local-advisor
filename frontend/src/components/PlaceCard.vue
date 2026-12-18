@@ -25,12 +25,12 @@
 import { defineProps, ref, computed } from 'vue'
 import { StarIcon, HeartIcon } from 'lucide-vue-next'
 import { useUserStore } from '@/stores/useUserStore';
-import type { Place } from '@/api/placeApi';
+import type { PlaceResponse } from '@/api/generated/types.gen';
 import { useImageStore } from '@/stores/useImageStore';
 
 const userStore = useUserStore()
 const imageStore = useImageStore()
-const props = defineProps<{ lieu: Place }>()
+const props = defineProps<{ lieu: PlaceResponse }>()
 
 // get the image URL from the image store
 const getPlaceImage = ref('')
