@@ -2,7 +2,7 @@
 
 import { client } from './client.gen.js';
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client/index.js';
-import type { AddFavorite1Data, AddFavorite1Responses, AddFavoriteData, AddFavoriteResponses, CreateCategoryData, CreateCategoryResponses, CreateImageData, CreateImageResponses, CreatePlaceData, CreatePlaceResponses, CreateReviewData, CreateReviewResponses, DeleteCategoryData, DeleteCategoryResponses, DeleteImageData, DeleteImageResponses, DeletePlaceData, DeletePlaceResponses, DeleteReviewData, DeleteReviewResponses, DeleteUserData, DeleteUserResponses, GetCategoriesData, GetCategoriesResponses, GetCategoryData, GetCategoryPlacesData, GetCategoryPlacesResponses, GetCategoryResponses, GetCurrentUserData, GetCurrentUserResponses, GetFavorites1Data, GetFavorites1Responses, GetFavoritesData, GetFavoritesResponses, GetImageData, GetImageResponses, GetImagesData, GetImagesResponses, GetPlaceData, GetPlaceResponses, GetPlacesData, GetPlacesResponses, GetReviewData, GetReviewResponses, GetReviewsData, GetReviewsResponses, GetUserData, GetUserResponses, GetUsersData, GetUsersResponses, LoginData, LoginResponses, RegisterData, RegisterResponses, RemoveFavorite1Data, RemoveFavorite1Responses, RemoveFavoriteData, RemoveFavoriteResponses, UpdateCategoryData, UpdateCategoryResponses, UpdatePlaceData, UpdatePlaceResponses, UpdateReviewData, UpdateReviewResponses, UpdateUserData, UpdateUserResponses } from './types.gen.js';
+import type { AddMyFavoriteData, AddMyFavoriteResponses, AddUserFavoriteData, AddUserFavoriteResponses, CreateCategoryData, CreateCategoryResponses, CreateImageData, CreateImageResponses, CreatePlaceData, CreatePlaceResponses, CreateReviewData, CreateReviewResponses, DeleteCategoryData, DeleteCategoryResponses, DeleteImageData, DeleteImageResponses, DeletePlaceData, DeletePlaceResponses, DeleteReviewData, DeleteReviewResponses, DeleteUserData, DeleteUserResponses, GetCategoriesData, GetCategoriesResponses, GetCategoryData, GetCategoryPlacesData, GetCategoryPlacesResponses, GetCategoryResponses, GetCurrentUserData, GetCurrentUserResponses, GetImageData, GetImageResponses, GetImagesData, GetImagesResponses, GetMyFavoritesData, GetMyFavoritesResponses, GetPlaceData, GetPlaceResponses, GetPlacesData, GetPlacesResponses, GetReviewData, GetReviewResponses, GetReviewsData, GetReviewsResponses, GetUserData, GetUserFavoritesData, GetUserFavoritesResponses, GetUserResponses, GetUsersData, GetUsersResponses, LoginData, LoginResponses, RegisterData, RegisterResponses, RemoveMyFavoriteData, RemoveMyFavoriteResponses, RemoveUserFavoriteData, RemoveUserFavoriteResponses, UpdateCategoryData, UpdateCategoryResponses, UpdatePlaceData, UpdatePlaceResponses, UpdateReviewData, UpdateReviewResponses, UpdateUserData, UpdateUserResponses } from './types.gen.js';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -46,11 +46,7 @@ export const deleteReview = <ThrowOnError extends boolean = false>(options: Opti
     ...options
 });
 
-export const getReview = <ThrowOnError extends boolean = false>(options: Options<GetReviewData, ThrowOnError>): RequestResult<GetReviewResponses, unknown, ThrowOnError> => (options.client ?? client).get<GetReviewResponses, unknown, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/api/v1/reviews/{id}',
-    ...options
-});
+export const getReview = <ThrowOnError extends boolean = false>(options: Options<GetReviewData, ThrowOnError>): RequestResult<GetReviewResponses, unknown, ThrowOnError> => (options.client ?? client).get<GetReviewResponses, unknown, ThrowOnError>({ url: '/api/v1/reviews/{id}', ...options });
 
 export const updateReview = <ThrowOnError extends boolean = false>(options: Options<UpdateReviewData, ThrowOnError>): RequestResult<UpdateReviewResponses, unknown, ThrowOnError> => (options.client ?? client).put<UpdateReviewResponses, unknown, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -68,11 +64,7 @@ export const deletePlace = <ThrowOnError extends boolean = false>(options: Optio
     ...options
 });
 
-export const getPlace = <ThrowOnError extends boolean = false>(options: Options<GetPlaceData, ThrowOnError>): RequestResult<GetPlaceResponses, unknown, ThrowOnError> => (options.client ?? client).get<GetPlaceResponses, unknown, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/api/v1/places/{id}',
-    ...options
-});
+export const getPlace = <ThrowOnError extends boolean = false>(options: Options<GetPlaceData, ThrowOnError>): RequestResult<GetPlaceResponses, unknown, ThrowOnError> => (options.client ?? client).get<GetPlaceResponses, unknown, ThrowOnError>({ url: '/api/v1/places/{id}', ...options });
 
 export const updatePlace = <ThrowOnError extends boolean = false>(options: Options<UpdatePlaceData, ThrowOnError>): RequestResult<UpdatePlaceResponses, unknown, ThrowOnError> => (options.client ?? client).put<UpdatePlaceResponses, unknown, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -90,11 +82,7 @@ export const deleteCategory = <ThrowOnError extends boolean = false>(options: Op
     ...options
 });
 
-export const getCategory = <ThrowOnError extends boolean = false>(options: Options<GetCategoryData, ThrowOnError>): RequestResult<GetCategoryResponses, unknown, ThrowOnError> => (options.client ?? client).get<GetCategoryResponses, unknown, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/api/v1/categories/{id}',
-    ...options
-});
+export const getCategory = <ThrowOnError extends boolean = false>(options: Options<GetCategoryData, ThrowOnError>): RequestResult<GetCategoryResponses, unknown, ThrowOnError> => (options.client ?? client).get<GetCategoryResponses, unknown, ThrowOnError>({ url: '/api/v1/categories/{id}', ...options });
 
 export const updateCategory = <ThrowOnError extends boolean = false>(options: Options<UpdateCategoryData, ThrowOnError>): RequestResult<UpdateCategoryResponses, unknown, ThrowOnError> => (options.client ?? client).put<UpdateCategoryResponses, unknown, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -106,13 +94,13 @@ export const updateCategory = <ThrowOnError extends boolean = false>(options: Op
     }
 });
 
-export const getFavorites = <ThrowOnError extends boolean = false>(options: Options<GetFavoritesData, ThrowOnError>): RequestResult<GetFavoritesResponses, unknown, ThrowOnError> => (options.client ?? client).get<GetFavoritesResponses, unknown, ThrowOnError>({
+export const getUserFavorites = <ThrowOnError extends boolean = false>(options: Options<GetUserFavoritesData, ThrowOnError>): RequestResult<GetUserFavoritesResponses, unknown, ThrowOnError> => (options.client ?? client).get<GetUserFavoritesResponses, unknown, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/users/{userId}/favorites',
     ...options
 });
 
-export const addFavorite = <ThrowOnError extends boolean = false>(options: Options<AddFavoriteData, ThrowOnError>): RequestResult<AddFavoriteResponses, unknown, ThrowOnError> => (options.client ?? client).post<AddFavoriteResponses, unknown, ThrowOnError>({
+export const addUserFavorite = <ThrowOnError extends boolean = false>(options: Options<AddUserFavoriteData, ThrowOnError>): RequestResult<AddUserFavoriteResponses, unknown, ThrowOnError> => (options.client ?? client).post<AddUserFavoriteResponses, unknown, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/users/{userId}/favorites',
     ...options,
@@ -122,13 +110,13 @@ export const addFavorite = <ThrowOnError extends boolean = false>(options: Optio
     }
 });
 
-export const getFavorites1 = <ThrowOnError extends boolean = false>(options?: Options<GetFavorites1Data, ThrowOnError>): RequestResult<GetFavorites1Responses, unknown, ThrowOnError> => (options?.client ?? client).get<GetFavorites1Responses, unknown, ThrowOnError>({
+export const getMyFavorites = <ThrowOnError extends boolean = false>(options?: Options<GetMyFavoritesData, ThrowOnError>): RequestResult<GetMyFavoritesResponses, unknown, ThrowOnError> => (options?.client ?? client).get<GetMyFavoritesResponses, unknown, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/users/me/favorites',
     ...options
 });
 
-export const addFavorite1 = <ThrowOnError extends boolean = false>(options: Options<AddFavorite1Data, ThrowOnError>): RequestResult<AddFavorite1Responses, unknown, ThrowOnError> => (options.client ?? client).post<AddFavorite1Responses, unknown, ThrowOnError>({
+export const addMyFavorite = <ThrowOnError extends boolean = false>(options: Options<AddMyFavoriteData, ThrowOnError>): RequestResult<AddMyFavoriteResponses, unknown, ThrowOnError> => (options.client ?? client).post<AddMyFavoriteResponses, unknown, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/users/me/favorites',
     ...options,
@@ -138,11 +126,7 @@ export const addFavorite1 = <ThrowOnError extends boolean = false>(options: Opti
     }
 });
 
-export const getReviews = <ThrowOnError extends boolean = false>(options?: Options<GetReviewsData, ThrowOnError>): RequestResult<GetReviewsResponses, unknown, ThrowOnError> => (options?.client ?? client).get<GetReviewsResponses, unknown, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/api/v1/reviews',
-    ...options
-});
+export const getReviews = <ThrowOnError extends boolean = false>(options?: Options<GetReviewsData, ThrowOnError>): RequestResult<GetReviewsResponses, unknown, ThrowOnError> => (options?.client ?? client).get<GetReviewsResponses, unknown, ThrowOnError>({ url: '/api/v1/reviews', ...options });
 
 export const createReview = <ThrowOnError extends boolean = false>(options: Options<CreateReviewData, ThrowOnError>): RequestResult<CreateReviewResponses, unknown, ThrowOnError> => (options.client ?? client).post<CreateReviewResponses, unknown, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -154,11 +138,7 @@ export const createReview = <ThrowOnError extends boolean = false>(options: Opti
     }
 });
 
-export const getPlaces = <ThrowOnError extends boolean = false>(options?: Options<GetPlacesData, ThrowOnError>): RequestResult<GetPlacesResponses, unknown, ThrowOnError> => (options?.client ?? client).get<GetPlacesResponses, unknown, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/api/v1/places',
-    ...options
-});
+export const getPlaces = <ThrowOnError extends boolean = false>(options?: Options<GetPlacesData, ThrowOnError>): RequestResult<GetPlacesResponses, unknown, ThrowOnError> => (options?.client ?? client).get<GetPlacesResponses, unknown, ThrowOnError>({ url: '/api/v1/places', ...options });
 
 export const createPlace = <ThrowOnError extends boolean = false>(options: Options<CreatePlaceData, ThrowOnError>): RequestResult<CreatePlaceResponses, unknown, ThrowOnError> => (options.client ?? client).post<CreatePlaceResponses, unknown, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -170,11 +150,7 @@ export const createPlace = <ThrowOnError extends boolean = false>(options: Optio
     }
 });
 
-export const getImages = <ThrowOnError extends boolean = false>(options?: Options<GetImagesData, ThrowOnError>): RequestResult<GetImagesResponses, unknown, ThrowOnError> => (options?.client ?? client).get<GetImagesResponses, unknown, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/api/v1/images',
-    ...options
-});
+export const getImages = <ThrowOnError extends boolean = false>(options?: Options<GetImagesData, ThrowOnError>): RequestResult<GetImagesResponses, unknown, ThrowOnError> => (options?.client ?? client).get<GetImagesResponses, unknown, ThrowOnError>({ url: '/api/v1/images', ...options });
 
 export const createImage = <ThrowOnError extends boolean = false>(options: Options<CreateImageData, ThrowOnError>): RequestResult<CreateImageResponses, unknown, ThrowOnError> => (options.client ?? client).post<CreateImageResponses, unknown, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -186,11 +162,7 @@ export const createImage = <ThrowOnError extends boolean = false>(options: Optio
     }
 });
 
-export const getCategories = <ThrowOnError extends boolean = false>(options?: Options<GetCategoriesData, ThrowOnError>): RequestResult<GetCategoriesResponses, unknown, ThrowOnError> => (options?.client ?? client).get<GetCategoriesResponses, unknown, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/api/v1/categories',
-    ...options
-});
+export const getCategories = <ThrowOnError extends boolean = false>(options?: Options<GetCategoriesData, ThrowOnError>): RequestResult<GetCategoriesResponses, unknown, ThrowOnError> => (options?.client ?? client).get<GetCategoriesResponses, unknown, ThrowOnError>({ url: '/api/v1/categories', ...options });
 
 export const createCategory = <ThrowOnError extends boolean = false>(options: Options<CreateCategoryData, ThrowOnError>): RequestResult<CreateCategoryResponses, unknown, ThrowOnError> => (options.client ?? client).post<CreateCategoryResponses, unknown, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -203,7 +175,6 @@ export const createCategory = <ThrowOnError extends boolean = false>(options: Op
 });
 
 export const register = <ThrowOnError extends boolean = false>(options: Options<RegisterData, ThrowOnError>): RequestResult<RegisterResponses, unknown, ThrowOnError> => (options.client ?? client).post<RegisterResponses, unknown, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/auth/register',
     ...options,
     headers: {
@@ -213,7 +184,6 @@ export const register = <ThrowOnError extends boolean = false>(options: Options<
 });
 
 export const login = <ThrowOnError extends boolean = false>(options: Options<LoginData, ThrowOnError>): RequestResult<LoginResponses, unknown, ThrowOnError> => (options.client ?? client).post<LoginResponses, unknown, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/auth/login',
     ...options,
     headers: {
@@ -240,25 +210,17 @@ export const deleteImage = <ThrowOnError extends boolean = false>(options: Optio
     ...options
 });
 
-export const getImage = <ThrowOnError extends boolean = false>(options: Options<GetImageData, ThrowOnError>): RequestResult<GetImageResponses, unknown, ThrowOnError> => (options.client ?? client).get<GetImageResponses, unknown, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/api/v1/images/{id}',
-    ...options
-});
+export const getImage = <ThrowOnError extends boolean = false>(options: Options<GetImageData, ThrowOnError>): RequestResult<GetImageResponses, unknown, ThrowOnError> => (options.client ?? client).get<GetImageResponses, unknown, ThrowOnError>({ url: '/api/v1/images/{id}', ...options });
 
-export const getCategoryPlaces = <ThrowOnError extends boolean = false>(options: Options<GetCategoryPlacesData, ThrowOnError>): RequestResult<GetCategoryPlacesResponses, unknown, ThrowOnError> => (options.client ?? client).get<GetCategoryPlacesResponses, unknown, ThrowOnError>({
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/api/v1/categories/{id}/places',
-    ...options
-});
+export const getCategoryPlaces = <ThrowOnError extends boolean = false>(options: Options<GetCategoryPlacesData, ThrowOnError>): RequestResult<GetCategoryPlacesResponses, unknown, ThrowOnError> => (options.client ?? client).get<GetCategoryPlacesResponses, unknown, ThrowOnError>({ url: '/api/v1/categories/{id}/places', ...options });
 
-export const removeFavorite = <ThrowOnError extends boolean = false>(options: Options<RemoveFavoriteData, ThrowOnError>): RequestResult<RemoveFavoriteResponses, unknown, ThrowOnError> => (options.client ?? client).delete<RemoveFavoriteResponses, unknown, ThrowOnError>({
+export const removeUserFavorite = <ThrowOnError extends boolean = false>(options: Options<RemoveUserFavoriteData, ThrowOnError>): RequestResult<RemoveUserFavoriteResponses, unknown, ThrowOnError> => (options.client ?? client).delete<RemoveUserFavoriteResponses, unknown, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/users/{userId}/favorites/{placeId}',
     ...options
 });
 
-export const removeFavorite1 = <ThrowOnError extends boolean = false>(options: Options<RemoveFavorite1Data, ThrowOnError>): RequestResult<RemoveFavorite1Responses, unknown, ThrowOnError> => (options.client ?? client).delete<RemoveFavorite1Responses, unknown, ThrowOnError>({
+export const removeMyFavorite = <ThrowOnError extends boolean = false>(options: Options<RemoveMyFavoriteData, ThrowOnError>): RequestResult<RemoveMyFavoriteResponses, unknown, ThrowOnError> => (options.client ?? client).delete<RemoveMyFavoriteResponses, unknown, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/api/v1/users/me/favorites/{placeId}',
     ...options

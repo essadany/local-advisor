@@ -5,17 +5,17 @@ export type ClientOptions = {
 };
 
 export type UserUpdateRequest = {
-    name?: string;
-    email?: string;
+    name?: string | null;
+    email?: string | null;
 };
 
 export type UserResponse = {
-    id?: string;
-    name?: string;
-    email?: string;
-    role?: 'USER' | 'ADMIN';
-    createdAt?: string;
-    updatedAt?: string;
+    id: string;
+    name: string;
+    email: string;
+    role: 'USER' | 'ADMIN';
+    createdAt: string;
+    updatedAt: string;
 };
 
 export type ReviewRequest = {
@@ -25,60 +25,60 @@ export type ReviewRequest = {
 };
 
 export type ReviewResponse = {
-    id?: string;
-    placeId?: string;
-    author?: UserSummary;
-    content?: string;
-    rating?: number;
-    createdAt?: string;
-    updatedAt?: string;
+    id: string;
+    placeId: string;
+    author: UserSummary;
+    content: string;
+    rating: number;
+    createdAt: string;
+    updatedAt: string;
 };
 
 export type UserSummary = {
-    id?: string;
-    name?: string;
+    id: string;
+    name: string;
 };
 
 export type PlaceRequest = {
     name: string;
-    address?: string;
-    city?: string;
-    country?: string;
-    website?: string;
-    phone?: string;
-    zip?: string;
-    description?: string;
+    address?: string | null;
+    city?: string | null;
+    country?: string | null;
+    website?: string | null;
+    phone?: string | null;
+    zip?: string | null;
+    description?: string | null;
     categoryId: string;
 };
 
 export type CategoryResponse = {
-    id?: string;
-    name?: string;
-    description?: string;
-    icon?: string;
+    id: string;
+    name: string;
+    description: string | null;
+    icon: string | null;
 };
 
 export type PlaceResponse = {
-    id?: string;
-    name?: string;
-    address?: string;
-    city?: string;
-    country?: string;
-    website?: string;
-    phone?: string;
-    zip?: string;
-    description?: string;
-    ratingAvg?: number;
-    ratingCount?: number;
-    category?: CategoryResponse;
-    createdAt?: string;
-    updatedAt?: string;
+    id: string;
+    name: string;
+    address: string | null;
+    city: string | null;
+    country: string | null;
+    website: string | null;
+    phone: string | null;
+    zip: string | null;
+    description: string | null;
+    ratingAvg: number | null;
+    ratingCount: number;
+    category: CategoryResponse;
+    createdAt: string;
+    updatedAt: string;
 };
 
 export type CategoryRequest = {
     name: string;
-    description?: string;
-    icon?: string;
+    description?: string | null;
+    icon?: string | null;
 };
 
 export type FavoriteRequest = {
@@ -91,11 +91,11 @@ export type ImageRequest = {
 };
 
 export type ImageResponse = {
-    id?: string;
-    url?: string;
-    placeId?: string;
-    userId?: string;
-    createdAt?: string;
+    id: string;
+    url: string;
+    placeId: string;
+    userId: string;
+    createdAt: string;
 };
 
 export type RegisterRequest = {
@@ -105,9 +105,9 @@ export type RegisterRequest = {
 };
 
 export type AuthResponse = {
-    token?: string;
-    tokenType?: string;
-    expiresIn?: number;
+    token: string;
+    tokenType: string;
+    expiresIn: number;
 };
 
 export type LoginRequest = {
@@ -116,12 +116,12 @@ export type LoginRequest = {
 };
 
 export type PageResponsePlaceResponse = {
-    content?: Array<PlaceResponse>;
-    page?: number;
-    size?: number;
-    totalElements?: number;
-    totalPages?: number;
-    sort?: string;
+    content: Array<PlaceResponse>;
+    page: number;
+    size: number;
+    totalElements: number;
+    totalPages: number;
+    sort: string;
 };
 
 export type DeleteUserData = {
@@ -135,10 +135,12 @@ export type DeleteUserData = {
 
 export type DeleteUserResponses = {
     /**
-     * OK
+     * No Content
      */
-    200: unknown;
+    204: void;
 };
+
+export type DeleteUserResponse = DeleteUserResponses[keyof DeleteUserResponses];
 
 export type GetUserData = {
     body?: never;
@@ -187,10 +189,12 @@ export type DeleteReviewData = {
 
 export type DeleteReviewResponses = {
     /**
-     * OK
+     * No Content
      */
-    200: unknown;
+    204: void;
 };
+
+export type DeleteReviewResponse = DeleteReviewResponses[keyof DeleteReviewResponses];
 
 export type GetReviewData = {
     body?: never;
@@ -239,10 +243,12 @@ export type DeletePlaceData = {
 
 export type DeletePlaceResponses = {
     /**
-     * OK
+     * No Content
      */
-    200: unknown;
+    204: void;
 };
+
+export type DeletePlaceResponse = DeletePlaceResponses[keyof DeletePlaceResponses];
 
 export type GetPlaceData = {
     body?: never;
@@ -291,10 +297,12 @@ export type DeleteCategoryData = {
 
 export type DeleteCategoryResponses = {
     /**
-     * OK
+     * No Content
      */
-    200: unknown;
+    204: void;
 };
+
+export type DeleteCategoryResponse = DeleteCategoryResponses[keyof DeleteCategoryResponses];
 
 export type GetCategoryData = {
     body?: never;
@@ -332,7 +340,7 @@ export type UpdateCategoryResponses = {
 
 export type UpdateCategoryResponse = UpdateCategoryResponses[keyof UpdateCategoryResponses];
 
-export type GetFavoritesData = {
+export type GetUserFavoritesData = {
     body?: never;
     path: {
         userId: string;
@@ -341,16 +349,16 @@ export type GetFavoritesData = {
     url: '/api/v1/users/{userId}/favorites';
 };
 
-export type GetFavoritesResponses = {
+export type GetUserFavoritesResponses = {
     /**
      * OK
      */
     200: Array<PlaceResponse>;
 };
 
-export type GetFavoritesResponse = GetFavoritesResponses[keyof GetFavoritesResponses];
+export type GetUserFavoritesResponse = GetUserFavoritesResponses[keyof GetUserFavoritesResponses];
 
-export type AddFavoriteData = {
+export type AddUserFavoriteData = {
     body: FavoriteRequest;
     path: {
         userId: string;
@@ -359,46 +367,46 @@ export type AddFavoriteData = {
     url: '/api/v1/users/{userId}/favorites';
 };
 
-export type AddFavoriteResponses = {
+export type AddUserFavoriteResponses = {
     /**
-     * OK
+     * Created
      */
-    200: PlaceResponse;
+    201: PlaceResponse;
 };
 
-export type AddFavoriteResponse = AddFavoriteResponses[keyof AddFavoriteResponses];
+export type AddUserFavoriteResponse = AddUserFavoriteResponses[keyof AddUserFavoriteResponses];
 
-export type GetFavorites1Data = {
+export type GetMyFavoritesData = {
     body?: never;
     path?: never;
     query?: never;
     url: '/api/v1/users/me/favorites';
 };
 
-export type GetFavorites1Responses = {
+export type GetMyFavoritesResponses = {
     /**
      * OK
      */
     200: Array<PlaceResponse>;
 };
 
-export type GetFavorites1Response = GetFavorites1Responses[keyof GetFavorites1Responses];
+export type GetMyFavoritesResponse = GetMyFavoritesResponses[keyof GetMyFavoritesResponses];
 
-export type AddFavorite1Data = {
+export type AddMyFavoriteData = {
     body: FavoriteRequest;
     path?: never;
     query?: never;
     url: '/api/v1/users/me/favorites';
 };
 
-export type AddFavorite1Responses = {
+export type AddMyFavoriteResponses = {
     /**
-     * OK
+     * Created
      */
-    200: PlaceResponse;
+    201: PlaceResponse;
 };
 
-export type AddFavorite1Response = AddFavorite1Responses[keyof AddFavorite1Responses];
+export type AddMyFavoriteResponse = AddMyFavoriteResponses[keyof AddMyFavoriteResponses];
 
 export type GetReviewsData = {
     body?: never;
@@ -428,9 +436,9 @@ export type CreateReviewData = {
 
 export type CreateReviewResponses = {
     /**
-     * OK
+     * Created
      */
-    200: ReviewResponse;
+    201: ReviewResponse;
 };
 
 export type CreateReviewResponse = CreateReviewResponses[keyof CreateReviewResponses];
@@ -468,9 +476,9 @@ export type CreatePlaceData = {
 
 export type CreatePlaceResponses = {
     /**
-     * OK
+     * Created
      */
-    200: PlaceResponse;
+    201: PlaceResponse;
 };
 
 export type CreatePlaceResponse = CreatePlaceResponses[keyof CreatePlaceResponses];
@@ -503,9 +511,9 @@ export type CreateImageData = {
 
 export type CreateImageResponses = {
     /**
-     * OK
+     * Created
      */
-    200: ImageResponse;
+    201: ImageResponse;
 };
 
 export type CreateImageResponse = CreateImageResponses[keyof CreateImageResponses];
@@ -535,9 +543,9 @@ export type CreateCategoryData = {
 
 export type CreateCategoryResponses = {
     /**
-     * OK
+     * Created
      */
-    200: CategoryResponse;
+    201: CategoryResponse;
 };
 
 export type CreateCategoryResponse = CreateCategoryResponses[keyof CreateCategoryResponses];
@@ -551,9 +559,9 @@ export type RegisterData = {
 
 export type RegisterResponses = {
     /**
-     * OK
+     * Created
      */
-    200: AuthResponse;
+    201: AuthResponse;
 };
 
 export type RegisterResponse = RegisterResponses[keyof RegisterResponses];
@@ -617,10 +625,12 @@ export type DeleteImageData = {
 
 export type DeleteImageResponses = {
     /**
-     * OK
+     * No Content
      */
-    200: unknown;
+    204: void;
 };
+
+export type DeleteImageResponse = DeleteImageResponses[keyof DeleteImageResponses];
 
 export type GetImageData = {
     body?: never;
@@ -658,7 +668,7 @@ export type GetCategoryPlacesResponses = {
 
 export type GetCategoryPlacesResponse = GetCategoryPlacesResponses[keyof GetCategoryPlacesResponses];
 
-export type RemoveFavoriteData = {
+export type RemoveUserFavoriteData = {
     body?: never;
     path: {
         userId: string;
@@ -668,14 +678,16 @@ export type RemoveFavoriteData = {
     url: '/api/v1/users/{userId}/favorites/{placeId}';
 };
 
-export type RemoveFavoriteResponses = {
+export type RemoveUserFavoriteResponses = {
     /**
-     * OK
+     * No Content
      */
-    200: unknown;
+    204: void;
 };
 
-export type RemoveFavorite1Data = {
+export type RemoveUserFavoriteResponse = RemoveUserFavoriteResponses[keyof RemoveUserFavoriteResponses];
+
+export type RemoveMyFavoriteData = {
     body?: never;
     path: {
         placeId: string;
@@ -684,9 +696,11 @@ export type RemoveFavorite1Data = {
     url: '/api/v1/users/me/favorites/{placeId}';
 };
 
-export type RemoveFavorite1Responses = {
+export type RemoveMyFavoriteResponses = {
     /**
-     * OK
+     * No Content
      */
-    200: unknown;
+    204: void;
 };
+
+export type RemoveMyFavoriteResponse = RemoveMyFavoriteResponses[keyof RemoveMyFavoriteResponses];
