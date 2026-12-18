@@ -25,6 +25,9 @@ public interface PlaceRepository extends JpaRepository<Place, UUID> {
     List<Place> findByCategoryId(UUID categoryId);
 
     @EntityGraph(attributePaths = "category")
+    Optional<Place> findFirstByName(String name);
+
+    @EntityGraph(attributePaths = "category")
     @Query("""
             select p from Place p
             where (:categoryId is null or p.category.id = :categoryId)

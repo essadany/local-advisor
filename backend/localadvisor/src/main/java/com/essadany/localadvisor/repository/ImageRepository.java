@@ -24,4 +24,6 @@ public interface ImageRepository extends JpaRepository<Image, UUID> {
 
     @EntityGraph(attributePaths = {"user", "place"})
     List<Image> findAllByUser(User user);
+
+    boolean existsByPlaceAndUrl(Place place, String url);
 }
