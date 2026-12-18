@@ -7,6 +7,7 @@ import com.essadany.localadvisor.model.Favorite;
 import com.essadany.localadvisor.model.User;
 import com.essadany.localadvisor.service.CurrentUserService;
 import com.essadany.localadvisor.service.FavoriteService;
+import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -18,6 +19,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -31,12 +33,15 @@ public class MeFavoritesController {
     private final CurrentUserService currentUserService;
 
     @GetMapping
+    @Operation(operationId = "getMyFavorites")
     public List<PlaceResponse> getFavorites(Authentication authentication) {
         User current = currentUserService.requireUser(authentication);
         return favoriteService.getFavoritePlaces(current.getId()).stream().map(DtoMapper::toResponse).toList();
     }
 
     @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    @Operation(operationId = "addMyFavorite")
     public ResponseEntity<PlaceResponse> addFavorite(@Valid @RequestBody FavoriteRequest request, Authentication authentication) {
         User current = currentUserService.requireUser(authentication);
         Favorite created = favoriteService.addFavorite(current.getId(), request.placeId());
@@ -44,6 +49,8 @@ public class MeFavoritesController {
     }
 
     @DeleteMapping("/{placeId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Operation(operationId = "removeMyFavorite")
     public ResponseEntity<Void> removeFavorite(@PathVariable UUID placeId, Authentication authentication) {
         User current = currentUserService.requireUser(authentication);
         favoriteService.removeFavorite(current.getId(), placeId);

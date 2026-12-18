@@ -9,8 +9,10 @@ import com.essadany.localadvisor.exception.ResourceNotFoundException;
 import com.essadany.localadvisor.model.Category;
 import com.essadany.localadvisor.service.CategoryService;
 import com.essadany.localadvisor.service.CurrentUserService;
+import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.Authentication;
@@ -21,6 +23,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.net.URI;
@@ -35,11 +38,13 @@ public class CategoryController {
     private final CurrentUserService currentUserService;
 
     @GetMapping
+    @SecurityRequirements
     public List<CategoryResponse> getCategories() {
         return categoryService.getAllCategories().stream().map(DtoMapper::toResponse).toList();
     }
 
     @GetMapping("/{id}")
+    @SecurityRequirements
     public CategoryResponse getCategory(@PathVariable UUID id) {
         Category category = categoryService.getCategoryById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Category " + id + " not found"));
@@ -47,11 +52,13 @@ public class CategoryController {
     }
 
     @GetMapping("/{id}/places")
+    @SecurityRequirements
     public List<PlaceResponse> getCategoryPlaces(@PathVariable UUID id) {
         return categoryService.getPlacesByCategoryId(id).stream().map(DtoMapper::toResponse).toList();
     }
 
     @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
     public ResponseEntity<CategoryResponse> createCategory(@Valid @RequestBody CategoryRequest request, Authentication authentication) {
         requireAdmin(authentication);
         if (categoryService.getCategoryByName(request.name()).isPresent()) {
@@ -77,6 +84,7 @@ public class CategoryController {
     }
 
     @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
     public ResponseEntity<Void> deleteCategory(@PathVariable UUID id, Authentication authentication) {
         requireAdmin(authentication);
         getCategory(id);
