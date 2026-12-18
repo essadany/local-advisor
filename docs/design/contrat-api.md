@@ -102,8 +102,8 @@ Endpoints admin optionnels (seulement si besoin confirmé) : `GET /users` pagin�
 
 - Pagination/filtres implémentés sur `GET /places` (`page,size,sort` whitelisté, `categoryId,q,city,country`); autres listes encore en tableau simple.
 - `/users/{userId}/favorites` conservé pour compat mais protégé (self/admin) ; préférer `/users/me/favorites`.
-- OpenAPI généré par springdoc et smoke-testé (`/v3/api-docs`), pas encore publié en CI.
-- Types TS front encore écrits à la main (génération depuis OpenAPI à planifier).
+- OpenAPI généré par springdoc et smoke-testé (`/v3/api-docs`) ; documente required/nullable, statuts 201/204 et endpoints publics sans bearer ; pas encore publié en CI.
+- Types TS générés depuis OpenAPI (`npm run api:spec && npm run api:types`, `@hey-api/openapi-ts`) ; stores/composants appellent directement le SDK (`src/api/generated`) via le client configuré dans `src/api/client.ts` (auth + erreurs normalisées).
 - Tests contrat 401/403/404 couverts pour places ; à étendre reviews/images/users.
 
 ## 5. Plan de migration
