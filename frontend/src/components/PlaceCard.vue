@@ -1,6 +1,13 @@
 <template>
   <div class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow">
-    <img :src="getPlaceImage" :alt="lieu.name" class="w-full h-48 object-cover" />
+    <div class="h-48 bg-emerald-50 flex items-center justify-center">
+      <img
+        v-if="getPlaceImage"
+        :src="getPlaceImage"
+        :alt="lieu.name"
+        class="h-24 w-24 object-contain"
+      />
+    </div>
     <div class="p-4">
       <div class="flex justify-between items-start">
         <h2 class="text-lg font-bold text-gray-800">{{ lieu.name }}</h2>
@@ -33,12 +40,10 @@ const imageStore = useImageStore()
 const props = defineProps<{ lieu: PlaceResponse }>()
 
 // get the image URL from the image store
-const getPlaceImage = ref('')
+const getPlaceImage = ref(props.lieu.category.icon ?? '')
 imageStore.getPlaceImages(props.lieu.id).then((images) => {
   if (images && images.length > 0) {
     getPlaceImage.value = images[0].url;
-  } else {
-    getPlaceImage.value = 'src/assets/logo.png';
   }
 });
 
