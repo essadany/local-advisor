@@ -8,6 +8,7 @@ import com.essadany.localadvisor.exception.ConflictException;
 import com.essadany.localadvisor.model.Role;
 import com.essadany.localadvisor.model.User;
 import com.essadany.localadvisor.service.UserService;
+import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
@@ -20,11 +21,13 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/v1/auth")
 @RequiredArgsConstructor
+@SecurityRequirements
 public class AuthController {
     private final UserService userService;
     private final PasswordEncoder passwordEncoder;
@@ -35,6 +38,7 @@ public class AuthController {
     private long tokenDuration;
 
     @PostMapping("/register")
+    @ResponseStatus(HttpStatus.CREATED)
     public ResponseEntity<AuthResponse> register(@Valid @RequestBody RegisterRequest request) {
         if (userService.getUserByEmail(request.email()).isPresent()) {
             throw new ConflictException("Un utilisateur avec cet email existe déjà");

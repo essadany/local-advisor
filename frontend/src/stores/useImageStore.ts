@@ -1,6 +1,6 @@
 // stores/useImageStore.ts
 import { defineStore } from "pinia";
-import { addImage, deleteImage, fetchImagesByPlaceId } from "@/api/ImageApi";
+import { createImage, deleteImage, getImages } from "@/api/generated/sdk.gen";
 
 export const useImageStore = defineStore("imageStore", {
   state: () => ({
@@ -17,7 +17,10 @@ export const useImageStore = defineStore("imageStore", {
       try {
         this.isLoading = true;
         this.errorMessage = null;
-        const data = await addImage(imageUrl, place_id);
+        const { data } = await createImage({
+          body: { imageUrl, placeId: place_id },
+          throwOnError: true,
+        });
         return data;
       } catch (error) {
         this.errorMessage = (error as Error).message;
@@ -30,7 +33,10 @@ export const useImageStore = defineStore("imageStore", {
       try {
         this.isLoading = true;
         this.errorMessage = null;
-        const data = await fetchImagesByPlaceId(place_id);
+        const { data } = await getImages({
+          query: { placeId: place_id },
+          throwOnError: true,
+        });
         return data;
       } catch (error) {
         this.errorMessage = (error as Error).message;
@@ -43,7 +49,7 @@ export const useImageStore = defineStore("imageStore", {
       try {
         this.isLoading = true;
         this.errorMessage = null;
-        await deleteImage(imageId);
+        await deleteImage({ path: { id: imageId }, throwOnError: true });
       } catch (error) {
         this.errorMessage = (error as Error).message;
       } finally {

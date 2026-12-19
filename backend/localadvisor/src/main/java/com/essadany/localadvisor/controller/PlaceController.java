@@ -8,9 +8,11 @@ import com.essadany.localadvisor.exception.ResourceNotFoundException;
 import com.essadany.localadvisor.model.Place;
 import com.essadany.localadvisor.service.CurrentUserService;
 import com.essadany.localadvisor.service.PlaceService;
+import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -21,6 +23,7 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.net.URI;
@@ -34,6 +37,7 @@ public class PlaceController {
     private final CurrentUserService currentUserService;
 
     @GetMapping
+    @SecurityRequirements
     public PageResponse<PlaceResponse> getPlaces(@RequestParam(required = false) UUID categoryId,
                                                  @RequestParam(required = false) String q,
                                                  @RequestParam(required = false) String city,
@@ -47,6 +51,7 @@ public class PlaceController {
     }
 
     @GetMapping("/{id}")
+    @SecurityRequirements
     public PlaceResponse getPlace(@PathVariable UUID id) {
         Place place = placeService.getPlaceById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Place " + id + " not found"));
@@ -54,6 +59,7 @@ public class PlaceController {
     }
 
     @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
     public ResponseEntity<PlaceResponse> createPlace(@Valid @RequestBody PlaceRequest request, Authentication authentication) {
         Place created = placeService.createPlace(toPlace(request), request.categoryId(), currentUserService.requireUser(authentication));
         return ResponseEntity.created(URI.create("/api/v1/places/" + created.getId())).body(DtoMapper.toResponse(created));
@@ -66,6 +72,7 @@ public class PlaceController {
     }
 
     @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
     public ResponseEntity<Void> deletePlace(@PathVariable UUID id, Authentication authentication) {
         placeService.deletePlace(id, currentUserService.requireUser(authentication));
         return ResponseEntity.noContent().build();

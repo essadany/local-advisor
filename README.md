@@ -32,6 +32,14 @@ LocalAdvisor permet de découvrir, partager et évaluer des lieux (restaurants, 
    - Frontend (SPA) : http://localhost:4173
    - Backend (API REST) : http://localhost:8080
 
+### Données de test (profil `dev`)
+
+Ajouter `SPRING_PROFILES_ACTIVE=dev` dans `stack_my_settings` (ou l'exporter avant `docker compose`) puis démarrer la stack. Le seeder (`DevDataSeeder`, idempotent) crée :
+- comptes : `admin@test.local` (ADMIN), `alice@test.local`, `bob@test.local`, `chloe@test.local` — mot de passe `Password123!` ;
+- 5 catégories, 25 lieux, 27 avis, 25 images et des favoris.
+
+Le seeder est désactivé par défaut (`app.seed.enabled=false`) et n'est actif qu'avec le profil `dev`.
+
 ---
 
 ## Fonctionnalités principales

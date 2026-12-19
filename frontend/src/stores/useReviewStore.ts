@@ -1,12 +1,18 @@
 import { defineStore } from "pinia";
-import { reviewApi, type Review, type CreateReviewPayload } from "@/api/reviewApi";
+import {
+  createReview as createReviewRequest,
+  deleteReview as deleteReviewRequest,
+  getReviews,
+  updateReview as updateReviewRequest,
+} from "@/api/generated/sdk.gen";
+import type { ReviewRequest, ReviewResponse } from "@/api/generated/types.gen";
 import { ref } from "vue";
 
 export const useReviewStore = defineStore("review", {
   state: () => ({
-    reviews : ref<Review[]>([]),
-    reviewsByPlace: ref<Review[]>([]),
-    reviewsByUser: ref<Review[]>([]),
+    reviews : ref<ReviewResponse[]>([]),
+    reviewsByPlace: ref<ReviewResponse[]>([]),
+    reviewsByUser: ref<ReviewResponse[]>([]),
     loading: false,
     error: null as string | null,
   }),
@@ -16,7 +22,8 @@ export const useReviewStore = defineStore("review", {
       this.loading = true;
       this.error = null;
       try {
-        this.reviews = await reviewApi.getAllReviews();
+        const { data } = await getReviews({ throwOnError: true });
+        this.reviews = data;
       } catch (error: unknown) {
         if (error instanceof Error) {
           this.error = error.message;
@@ -32,7 +39,11 @@ export const useReviewStore = defineStore("review", {
       this.loading = true;
       this.error = null;
       try {
-        this.reviewsByPlace = await reviewApi.getReviewsByPlaceId(place_id);
+        const { data } = await getReviews({
+          query: { placeId: place_id },
+          throwOnError: true,
+        });
+        this.reviewsByPlace = data;
       } catch (error: unknown) {
         if (error instanceof Error) {
           this.error = error.message;
@@ -48,7 +59,11 @@ export const useReviewStore = defineStore("review", {
       this.loading = true;
       this.error = null;
       try {
-        this.reviewsByUser = await reviewApi.getReviewsByUserId(user_id);
+        const { data } = await getReviews({
+          query: { userId: user_id },
+          throwOnError: true,
+        });
+        this.reviewsByUser = data;
       } catch (error: unknown) {
         if (error instanceof Error) {
           this.error = error.message;
@@ -61,12 +76,15 @@ export const useReviewStore = defineStore("review", {
       }
     },
 
-    async createReview(review: CreateReviewPayload) {
+    async createReview(review: ReviewRequest) {
       this.loading = true;
       this.error = null;
       try {
-        const newReview = await reviewApi.createReview(review);
-        this.reviews.push(newReview);
+        const { data } = await createReviewRequest({
+          body: review,
+          throwOnError: true,
+        });
+        this.reviews.push(data);
       } catch (error: unknown) {
         if (error instanceof Error) {
           this.error = error.message;
@@ -78,14 +96,18 @@ export const useReviewStore = defineStore("review", {
       }
     },
 
-    async updateReview(review: Review) {
+    async updateReview(review: ReviewResponse) {
       this.loading = true;
       this.error = null;
       try {
-        const updated = await reviewApi.updateReview(review.id, {
-          placeId: review.placeId,
-          content: review.content,
-          rating: review.rating,
+        const { data: updated } = await updateReviewRequest({
+          path: { id: review.id },
+          body: {
+            placeId: review.placeId,
+            content: review.content,
+            rating: review.rating,
+          },
+          throwOnError: true,
         });
         const index = this.reviews.findIndex((r) => r.id === review.id);
         if (index !== -1) {
@@ -106,7 +128,7 @@ export const useReviewStore = defineStore("review", {
       this.loading = true;
       this.error = null;
       try {
-        await reviewApi.deleteReview(review_id);
+        await deleteReviewRequest({ path: { id: review_id }, throwOnError: true });
         this.reviews = this.reviews.filter((review) => review.id !== review_id);
       } catch (error: unknown) {
         if (error instanceof Error) {

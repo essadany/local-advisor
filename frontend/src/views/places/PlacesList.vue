@@ -29,7 +29,7 @@
               <label v-for="(categorie, index) in categories" :key="index" class="flex items-center">
                 <input
                   type="checkbox"
-                  :value="categorie.name"
+                  :value="categorie.id"
                   v-model="selectedCategories"
                   class="rounded text-emerald-600 focus:ring-emerald-500 h-4 w-4"
                 />
@@ -44,16 +44,16 @@
             <div class="flex items-center">
               <input
                 type="range"
-                min="1"
+                min="0"
                 max="5"
                 step="1"
                 v-model="minRating"
                 class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer"
               />
-              <span class="ml-2 text-gray-700">{{ minRating }}</span>
+              <span class="ml-2 text-gray-700">{{ minRating === 0 ? 'Toutes' : minRating }}</span>
             </div>
             <div class="flex justify-between mt-1">
-              <span class="text-xs text-gray-500">1</span>
+              <span class="text-xs text-gray-500">Toutes</span>
               <span class="text-xs text-gray-500">5</span>
             </div>
           </div>
@@ -166,14 +166,15 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, onMounted, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 import { SearchIcon, SearchXIcon } from 'lucide-vue-next';
 import PlaceCard from '@/components/PlaceCard.vue';
 
 // Filtres
 const searchQuery = ref('');
 const selectedCategories = ref<string[]>([]);
-const minRating = ref(1);
+const minRating = ref(0);
 const maxDistance = ref(10);
 const sortBy = ref('popularity');
 
@@ -186,6 +187,8 @@ const totalPages = computed(() => Math.ceil(filteredLieux.value.length / itemsPe
 import { usePlaceStore } from '@/stores/usePlaceStore';
 import { useCategoryStore } from '@/stores/useCategoryStore';
 
+const route = useRoute();
+const router = useRouter();
 const placeStore = usePlaceStore();
 const categoriesStore = useCategoryStore();
 const lieux = computed(() => placeStore.places);
@@ -202,13 +205,13 @@ const filteredLieux = computed(() => {
     const query = searchQuery.value.toLowerCase();
     result = result.filter(lieu =>
       lieu.name.toLowerCase().includes(query) ||
-      lieu.description.toLowerCase().includes(query)
+      (lieu.description ?? '').toLowerCase().includes(query)
     );
   }
 
   // Filtre par catégories
   if (selectedCategories.value.length > 0) {
-    result = result.filter(lieu => selectedCategories.value.includes(lieu.category.name));
+    result = result.filter(lieu => selectedCategories.value.includes(lieu.category.id));
   }
 
   // Filtre par note minimale
@@ -249,11 +252,30 @@ const applyFilters = () => {
 const resetFilters = () => {
   searchQuery.value = '';
   selectedCategories.value = [];
-  minRating.value = 1;
+  minRating.value = 0;
   maxDistance.value = 10;
   sortBy.value = 'popularity';
   currentPage.value = 1;
+  if (route.query.category) {
+    router.replace({ path: route.path });
+  }
 };
+
+const applyCategoryFromRoute = () => {
+  const categoryQuery = route.query.category;
+  if (typeof categoryQuery !== 'string' || !categoryQuery) {
+    selectedCategories.value = [];
+    currentPage.value = 1;
+    return;
+  }
+  const category = categories.value.find(
+    (item) => item.id === categoryQuery || item.name === categoryQuery,
+  );
+  selectedCategories.value = [category?.id ?? categoryQuery];
+  currentPage.value = 1;
+};
+
+watch(() => route.query.category, applyCategoryFromRoute);
 
 // Initialisation
 onMounted(async () => {
@@ -264,5 +286,7 @@ onMounted(async () => {
   if (!categoriesStore.loading) {
     await categoriesStore.fetchCategories(); // Charger les catégories si non chargées
   }
+
+  applyCategoryFromRoute();
 });
 </script>

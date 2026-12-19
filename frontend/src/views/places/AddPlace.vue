@@ -121,15 +121,14 @@ import { useRouter } from 'vue-router';
 import { usePlaceStore } from '@/stores/usePlaceStore';
 import { useUserStore } from '@/stores/useUserStore';
 import { useCategoryStore } from '@/stores/useCategoryStore';
-import type { Category } from '@/api/categoryApi';
-import type { CreatePlacePayload } from '@/api/placeApi';
+import type { CategoryResponse, PlaceRequest } from '@/api/generated/types.gen';
 
 const router = useRouter();
 const placeStore = usePlaceStore();
 const userStore = useUserStore();
 const categoryStore = useCategoryStore();
 
-const categories = ref<Category[]>([]);
+const categories = ref<CategoryResponse[]>([]);
 const submitting = ref(false);
 const placeData = ref({
   name: '',
@@ -167,7 +166,7 @@ async function submitPlace() {
 
   submitting.value = true;
   try {
-    const payload: CreatePlacePayload = {
+    const payload: PlaceRequest = {
       ...placeData.value,
       categoryId: placeData.value.categoryId,
     };

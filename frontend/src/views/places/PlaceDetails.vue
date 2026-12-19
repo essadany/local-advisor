@@ -107,7 +107,7 @@
               <div v-for="avis in reviews" :key="avis.id" class="border-b border-gray-200 pb-6 last:border-b-0">
                 <div class="flex justify-between items-start mb-2">
                   <div>
-                    <h4 class="font-bold text-gray-800">{{ avis.author?.name ?? 'Utilisateur' }}</h4>
+                    <h4 class="font-bold text-gray-800">{{ avis.author.name ?? 'Utilisateur' }}</h4>
                     <p class="text-gray-600 text-sm" v-if="avis.createdAt">{{ formatDate(avis.createdAt) }}</p>
                   </div>
                   <div class="flex">
@@ -128,12 +128,12 @@
 import { onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
 import { ChevronRightIcon, GlobeIcon, MapIcon, MapPinIcon, PencilIcon, PhoneIcon, StarIcon } from 'lucide-vue-next';
-import { placeApi, type Place } from '@/api/placeApi';
-import { reviewApi, type Review } from '@/api/reviewApi';
+import { createReview, getPlace, getReviews } from '@/api/generated/sdk.gen';
+import type { PlaceResponse, ReviewResponse } from '@/api/generated/types.gen';
 
 const route = useRoute();
-const place = ref<Place | null>(null);
-const reviews = ref<Review[]>([]);
+const place = ref<PlaceResponse | null>(null);
+const reviews = ref<ReviewResponse[]>([]);
 const loading = ref(true);
 const reviewsLoading = ref(true);
 const submitting = ref(false);
@@ -147,14 +147,19 @@ const load = async () => {
   reviewsLoading.value = true;
   error.value = null;
   try {
-    place.value = await placeApi.getPlaceById(id);
+    const { data } = await getPlace({ path: { id }, throwOnError: true });
+    place.value = data;
   } catch (e) {
     error.value = e instanceof Error ? e.message : 'Erreur lors du chargement du lieu';
   } finally {
     loading.value = false;
   }
   try {
-    reviews.value = await reviewApi.getReviewsByPlaceId(id);
+    const { data } = await getReviews({
+      query: { placeId: id },
+      throwOnError: true,
+    });
+    reviews.value = data;
   } catch {
     reviews.value = [];
   } finally {
@@ -175,7 +180,14 @@ const submitAvis = async () => {
   }
   submitting.value = true;
   try {
-    const created = await reviewApi.createReview({ placeId: place.value.id, content: newAvis.value.content.trim(), rating: newAvis.value.rating });
+    const { data: created } = await createReview({
+      body: {
+        placeId: place.value.id,
+        content: newAvis.value.content.trim(),
+        rating: newAvis.value.rating,
+      },
+      throwOnError: true,
+    });
     reviews.value = [created, ...reviews.value];
     newAvis.value = { rating: 0, content: '' };
   } catch (e) {

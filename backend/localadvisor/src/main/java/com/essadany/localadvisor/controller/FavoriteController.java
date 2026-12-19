@@ -6,6 +6,7 @@ import com.essadany.localadvisor.dto.PlaceResponse;
 import com.essadany.localadvisor.model.Favorite;
 import com.essadany.localadvisor.service.CurrentUserService;
 import com.essadany.localadvisor.service.FavoriteService;
+import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -17,6 +18,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -30,12 +32,15 @@ public class FavoriteController {
     private final CurrentUserService currentUserService;
 
     @GetMapping
+    @Operation(operationId = "getUserFavorites")
     public List<PlaceResponse> getFavorites(@PathVariable UUID userId, Authentication authentication) {
         currentUserService.requireSelfOrAdmin(authentication, userId);
         return favoriteService.getFavoritePlaces(userId).stream().map(DtoMapper::toResponse).toList();
     }
 
     @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    @Operation(operationId = "addUserFavorite")
     public ResponseEntity<PlaceResponse> addFavorite(@PathVariable UUID userId, @Valid @RequestBody FavoriteRequest request, Authentication authentication) {
         currentUserService.requireSelfOrAdmin(authentication, userId);
         Favorite created = favoriteService.addFavorite(userId, request.placeId());
@@ -43,6 +48,8 @@ public class FavoriteController {
     }
 
     @DeleteMapping("/{placeId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Operation(operationId = "removeUserFavorite")
     public ResponseEntity<Void> removeFavorite(@PathVariable UUID userId, @PathVariable UUID placeId, Authentication authentication) {
         currentUserService.requireSelfOrAdmin(authentication, userId);
         favoriteService.removeFavorite(userId, placeId);

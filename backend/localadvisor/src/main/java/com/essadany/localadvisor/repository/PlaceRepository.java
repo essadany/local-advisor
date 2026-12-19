@@ -25,14 +25,17 @@ public interface PlaceRepository extends JpaRepository<Place, UUID> {
     List<Place> findByCategoryId(UUID categoryId);
 
     @EntityGraph(attributePaths = "category")
+    Optional<Place> findFirstByName(String name);
+
+    @EntityGraph(attributePaths = "category")
     @Query("""
             select p from Place p
             where (:categoryId is null or p.category.id = :categoryId)
-              and (:city is null or lower(p.city) = lower(:city))
-              and (:country is null or lower(p.country) = lower(:country))
-              and (:q is null or lower(p.name) like lower(concat('%', :q, '%'))
-                   or lower(p.description) like lower(concat('%', :q, '%'))
-                   or lower(p.address) like lower(concat('%', :q, '%')))
+              and (:city is null or lower(p.city) = lower(cast(:city as string)))
+              and (:country is null or lower(p.country) = lower(cast(:country as string)))
+              and (:q is null or lower(p.name) like lower(concat('%', cast(:q as string), '%'))
+                   or lower(p.description) like lower(concat('%', cast(:q as string), '%'))
+                   or lower(p.address) like lower(concat('%', cast(:q as string), '%')))
             """)
     Page<Place> search(@Param("categoryId") UUID categoryId,
                        @Param("q") String q,
