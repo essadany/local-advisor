@@ -41,8 +41,8 @@
       <!-- Liste des catégories -->
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         <CategoryCard
-          v-for="(categorie, index) in categories"
-          :key="index"
+          v-for="categorie in categories"
+          :key="categorie.id"
           :categorie="categorie"
         />
       </div>
@@ -51,18 +51,13 @@
       <section class="mt-16">
         <h2 class="text-2xl font-bold text-gray-800 mb-6">Catégories populaires</h2>
         <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <div
-            v-for="(categorie, index) in popularCategories"
-            :key="index"
-            class="bg-white rounded-lg shadow-md p-6 text-center hover:shadow-lg transition cursor-pointer"
-            @click="$router.push(`/places?category=${categorie.id}`)"
+          <router-link
+            v-for="categorie in popularCategories"
+            :key="categorie.id"
+            :to="`/places?category=${categorie.id}`"
           >
-            <div class="inline-flex items-center justify-center w-16 h-16 bg-emerald-100 rounded-full mb-4">
-              <component :is="categorie.icon" class="h-8 w-8 text-emerald-600" />
-            </div>
-            <h3 class="text-lg font-semibold mb-2">{{ categorie.name }}</h3>
-            <p class="text-gray-600 text-sm"> categorie.nombreLieux  lieux</p>
-          </div>
+            <CategoryMiniCard :categorie="categorie" />
+          </router-link>
         </div>
       </section>
 
@@ -158,6 +153,7 @@
 import { ref, computed, onMounted } from 'vue';
 import { SearchIcon, XIcon } from 'lucide-vue-next';
 import CategoryCard from '@/components/CategoryCard.vue';
+import CategoryMiniCard from '@/components/CategoryMiniCard.vue';
 import { useCategoryStore } from '@/stores/useCategoryStore';
 // État du modal
 const showSuggestionModal = ref(false);
@@ -213,9 +209,7 @@ const categories = computed(()=> categoryStore.categories);
 
 // Catégories populaires
 const popularCategories = computed(() => {
-  return [...categories.value]
-    /* .sort((a, b) => b.popularite - a.popularite)
-    .slice(0, 4); */
+  return categories.value.slice(0, 4);
 });
 
 // Soumission du formulaire de suggestion

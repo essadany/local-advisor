@@ -14,6 +14,8 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -34,7 +36,9 @@ public class ReviewService {
         review.setRating(request.rating());
         review.setUser(currentUser);
         review.setPlace(place);
-        return reviewRepository.save(review);
+        Review saved = reviewRepository.save(review);
+        updatePlaceRating(place);
+        return saved;
     }
 
     @Transactional(readOnly = true)
@@ -52,26 +56,50 @@ public class ReviewService {
         Review existing = reviewRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Review " + id + " not found"));
         requireOwnerOrAdmin(currentUser, existing);
+        Place place = existing.getPlace();
         reviewRepository.delete(existing);
+        updatePlaceRating(place);
     }
 
     public Review updateReview(UUID id, ReviewRequest request, User currentUser) {
         Review existing = reviewRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Review " + id + " not found"));
         requireOwnerOrAdmin(currentUser, existing);
+        Place previousPlace = existing.getPlace();
         existing.setContent(request.content());
         existing.setRating(request.rating());
-        if (!existing.getPlace().getId().equals(request.placeId())) {
-            Place place = placeRepository.findById(request.placeId())
+        Place currentPlace = previousPlace;
+        if (!previousPlace.getId().equals(request.placeId())) {
+            currentPlace = placeRepository.findById(request.placeId())
                     .orElseThrow(() -> new ResourceNotFoundException("Place " + request.placeId() + " not found"));
-            existing.setPlace(place);
+            existing.setPlace(currentPlace);
         }
-        return reviewRepository.save(existing);
+        Review saved = reviewRepository.save(existing);
+        updatePlaceRating(previousPlace);
+        if (!currentPlace.getId().equals(previousPlace.getId())) {
+            updatePlaceRating(currentPlace);
+        }
+        return saved;
     }
 
     @Transactional(readOnly = true)
     public Optional<Review> getReviewById(UUID id) {
         return reviewRepository.findById(id);
+    }
+
+    private void updatePlaceRating(Place place) {
+        List<Review> reviews = reviewRepository.findByPlaceId(place.getId());
+        int count = reviews.size();
+        place.setRatingCount(count);
+        if (count == 0) {
+            place.setRatingAvg(null);
+        } else {
+            BigDecimal total = reviews.stream()
+                    .map(review -> BigDecimal.valueOf(review.getRating()))
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+            place.setRatingAvg(total.divide(BigDecimal.valueOf(count), 1, RoundingMode.HALF_UP));
+        }
+        placeRepository.save(place);
     }
 
     private void requireOwnerOrAdmin(User currentUser, Review review) {

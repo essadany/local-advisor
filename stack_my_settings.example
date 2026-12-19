@@ -4,3 +4,5 @@ POSTGRES_USER=postgres
 DB_PASSWORD=change_me
 DB_URL=jdbc:postgresql://postgres-db:5432/localadvisor
 JWT_SECRET=change_me_at_least_32_characters_long
+# Optionnel : active le profil dev et le jeu de données de test
+# SPRING_PROFILES_ACTIVE=dev

@@ -1,6 +1,8 @@
 package com.essadany.localadvisor.repository;
 
+import com.essadany.localadvisor.model.Place;
 import com.essadany.localadvisor.model.Review;
+import com.essadany.localadvisor.model.User;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 
@@ -22,4 +24,6 @@ public interface ReviewRepository extends JpaRepository<Review, UUID> {
 
     @EntityGraph(attributePaths = {"user", "place"})
     List<Review> findByPlaceId(UUID placeId);
+
+    boolean existsByUserAndPlace(User user, Place place);
 }
