@@ -2,6 +2,7 @@ package com.essadany.localadvisor.seed;
 
 import com.essadany.localadvisor.dto.ReviewRequest;
 import com.essadany.localadvisor.model.Category;
+import com.essadany.localadvisor.model.Image;
 import com.essadany.localadvisor.model.Place;
 import com.essadany.localadvisor.model.Role;
 import com.essadany.localadvisor.model.User;
@@ -46,11 +47,11 @@ public class DevDataSeeder implements ApplicationRunner {
     );
 
     private static final List<CategorySeed> CATEGORIES = List.of(
-            new CategorySeed("Restaurants", "Bonnes adresses pour manger", "https://picsum.photos/seed/cat-restaurants/200/200"),
-            new CategorySeed("Cafés", "Cafés et salons de thé", "https://picsum.photos/seed/cat-cafes/200/200"),
-            new CategorySeed("Bars", "Bars et lieux de nuit", "https://picsum.photos/seed/cat-bars/200/200"),
-            new CategorySeed("Musées", "Musées et lieux culturels", "https://picsum.photos/seed/cat-musees/200/200"),
-            new CategorySeed("Parcs", "Espaces verts et promenades", "https://picsum.photos/seed/cat-parcs/200/200")
+            new CategorySeed("Restaurants", "Bonnes adresses pour manger", "https://api.iconify.design/lucide/utensils.svg?color=%23059669"),
+            new CategorySeed("Cafés", "Cafés et salons de thé", "https://api.iconify.design/lucide/coffee.svg?color=%23059669"),
+            new CategorySeed("Bars", "Bars et lieux de nuit", "https://api.iconify.design/lucide/wine.svg?color=%23059669"),
+            new CategorySeed("Musées", "Musées et lieux culturels", "https://api.iconify.design/lucide/landmark.svg?color=%23059669"),
+            new CategorySeed("Parcs", "Espaces verts et promenades", "https://api.iconify.design/lucide/trees.svg?color=%23059669")
     );
 
     private static final List<List<String>> PLACE_NAMES = List.of(
@@ -86,6 +87,7 @@ public class DevDataSeeder implements ApplicationRunner {
 
         List<Place> places = new ArrayList<>();
         List<String> placeNames = new ArrayList<>();
+        List<String> placeIcons = new ArrayList<>();
         int placeIndex = 0;
         for (int categoryIndex = 0; categoryIndex < CATEGORIES.size(); categoryIndex++) {
             Category category = ensureCategory(CATEGORIES.get(categoryIndex));
@@ -94,6 +96,7 @@ public class DevDataSeeder implements ApplicationRunner {
                 Place place = ensurePlace(placeName, category, admin, placeIndex, CITIES.get(cityIndex), ZIPS.get(cityIndex));
                 places.add(place);
                 placeNames.add(placeName);
+                placeIcons.add(category.getIcon());
                 placeIndex++;
             }
         }
@@ -118,8 +121,7 @@ public class DevDataSeeder implements ApplicationRunner {
 
         int imageCount = 0;
         for (int index = 0; index < places.size(); index++) {
-            ensureImage(reviewers.get(index % reviewers.size()), places.get(index),
-                    "https://picsum.photos/seed/place-" + index + "/800/600");
+            ensureImage(reviewers.get(index % reviewers.size()), places.get(index), placeIcons.get(index));
             imageCount++;
         }
 
@@ -163,6 +165,15 @@ public class DevDataSeeder implements ApplicationRunner {
 
     private Category ensureCategory(CategorySeed seed) {
         return categoryService.getCategoryByName(seed.name())
+                .map(existing -> {
+                    if (!seed.description().equals(existing.getDescription())
+                            || !seed.icon().equals(existing.getIcon())) {
+                        existing.setDescription(seed.description());
+                        existing.setIcon(seed.icon());
+                        return categoryService.updateCategory(existing.getId(), existing);
+                    }
+                    return existing;
+                })
                 .orElseGet(() -> categoryService.createCategory(Category.builder()
                         .name(seed.name())
                         .description(seed.description())
@@ -191,8 +202,15 @@ public class DevDataSeeder implements ApplicationRunner {
     }
 
     private void ensureImage(User user, Place place, String url) {
-        if (!imageRepository.existsByPlaceAndUrl(place, url)) {
+        List<Image> images = imageRepository.findAllByPlace(place);
+        if (images.isEmpty()) {
             imageService.createImage(place.getId(), user, url);
+            return;
+        }
+        Image image = images.getFirst();
+        if (!url.equals(image.getUrl())) {
+            image.setUrl(url);
+            imageRepository.save(image);
         }
     }
 
