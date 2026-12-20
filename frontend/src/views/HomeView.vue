@@ -1,12 +1,14 @@
 <template>
 
   <!-- Section Héro -->
-  <section class="bg-gradient-to-r from-emerald-500 to-teal-600 text-white py-16">
+  <section class="bg-gradient-to-r from-emerald-500 to-teal-600 py-8 text-white md:py-10">
     <div class="container mx-auto px-4">
-      <div class="flex flex-col md:flex-row items-center">
-        <div class="md:w-1/2 mb-8 md:mb-0">
-          <h1 class="text-4xl md:text-5xl font-bold mb-4">Découvrez les meilleurs lieux près de chez vous</h1>
-          <p class="text-xl mb-8">Explorez, notez et partagez vos avis sur les cafés, restaurants, boutiques et
+      <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+        <div>
+          <h1 class="mb-3 text-3xl font-bold md:text-4xl">
+            Découvrez les meilleurs lieux près de chez vous
+          </h1>
+          <p class="mb-5 text-lg">Explorez, notez et partagez vos avis sur les cafés, restaurants, boutiques et
             attractions de votre ville.</p>
           <div class="bg-white rounded-lg shadow-md p-4">
             <div class="flex flex-col md:flex-row space-y-4 md:space-y-0 md:space-x-4">
@@ -34,28 +36,75 @@
             </div>
           </div>
         </div>
-        <div class="md:w-1/2 md:pl-12">
-          <img src="../assets/logo.svg?height=400&width=500" alt="Découverte de lieux" class="rounded-lg shadow-xl">
+        <div class="flex w-full flex-col justify-center rounded-xl bg-white p-5 text-center shadow-md">
+          <h2 class="mb-2 text-2xl font-bold text-gray-900">Partagez vos découvertes</h2>
+          <p class="mb-5 text-sm text-gray-600">
+            Vous connaissez un endroit incroyable ? Aidez les autres à le découvrir en ajoutant vos
+            avis et recommandations.
+          </p>
+          <div class="flex flex-col justify-center gap-3 sm:flex-row">
+            <router-link
+              to="/places/new"
+              class="rounded-md bg-emerald-600 px-6 py-3 font-bold text-white transition hover:bg-emerald-700"
+            >
+              Ajouter un lieu
+            </router-link>
+            <router-link
+              to="/places"
+              class="rounded-md border-2 border-emerald-600 px-6 py-3 font-bold text-emerald-700 transition hover:bg-emerald-50"
+            >
+              Écrire un avis
+            </router-link>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section Statistiques -->
+  <section class="bg-emerald-600 py-6 text-white md:py-8">
+    <div class="container mx-auto px-4" v-reveal>
+      <div class="grid grid-cols-2 gap-4 text-center md:grid-cols-4">
+        <div>
+          <h3 class="mb-1 text-3xl font-bold">{{ stats.places }}+</h3>
+          <p>Lieux référencés</p>
+        </div>
+        <div>
+          <h3 class="mb-1 text-3xl font-bold">{{ stats.users }}+</h3>
+          <p>Utilisateurs actifs</p>
+        </div>
+        <div>
+          <h3 class="mb-1 text-3xl font-bold">{{ stats.reviews }}+</h3>
+          <p>Avis partagés</p>
+        </div>
+        <div>
+          <h3 class="mb-1 text-3xl font-bold">{{ stats.cities }}+</h3>
+          <p>Villes couvertes</p>
         </div>
       </div>
     </div>
   </section>
 
   <!-- Section Catégories -->
-  <section v-if="!categoryStore.loading" class="py-16">
+  <section v-if="!categoryStore.loading" class="py-6 md:py-8">
     <div class="container mx-auto px-4">
-      <h2 class="text-3xl font-bold text-center mb-12">Explorez par catégorie</h2>
-      <div v-if="categories.length > 0" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-        <CategoryMiniCard
-          v-for="categorie in categories"
+      <h2 v-reveal class="mb-6 text-center text-2xl font-bold md:text-3xl">Explorez par catégorie</h2>
+      <div v-if="categories.length > 0" class="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
+        <router-link
+          v-for="(categorie, index) in categories"
           :key="categorie.id"
-          :categorie="categorie"
-          />
+          :to="`/places?category=${categorie.id}`"
+          class="block h-full"
+          v-reveal="(index % 4) * 70"
+        >
+          <CategoryMiniCard :categorie="categorie" />
+        </router-link>
       </div>
+      <p v-else class="text-center text-gray-500">Aucune catégorie disponible pour le moment.</p>
     </div>
   </section>
   <!-- si les catégories ne sont pas encore chargées , afficher un loader-->
-  <section v-else class="py-16">
+  <section v-else class="py-6 md:py-8">
     <div class="container mx-auto px-4 text-center">
       <p class="text-lg text-gray-600">Chargement des catégories...</p>
       <p>{{ categoryStore.error }}</p>
@@ -64,25 +113,35 @@
   </section>
 
   <!-- Lieux populaires -->
-  <section v-if="!placeStore.loading" class="py-16 bg-gray-100">
+  <section v-if="!placeStore.loading" class="bg-gray-100 py-6 md:py-8">
     <div class="container mx-auto px-4">
-      <h2 class="text-3xl font-bold text-center mb-4">Lieux populaires</h2>
-      <p class="text-gray-600 text-center mb-12 max-w-2xl mx-auto">Découvrez les endroits les mieux notés et les plus
-        appréciés par notre communauté.</p>
+      <h2 v-reveal class="mb-3 text-center text-2xl font-bold md:text-3xl">Lieux populaires</h2>
+      <p v-reveal class="mx-auto mb-6 max-w-2xl text-center text-gray-600">
+        Découvrez les endroits les mieux notés et les plus appréciés par notre communauté.
+      </p>
 
-      <div v-if="popularPlaces.length > 0" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        <PlaceCard v-for="lieu in popularPlaces" :key="lieu.id" :lieu="lieu" />
+      <div v-if="popularPlaces.length > 0" class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <PlaceCard
+          v-for="(lieu, index) in popularPlaces"
+          :key="lieu.id"
+          :lieu="lieu"
+          v-reveal="(index % 3) * 80"
+        />
       </div>
+      <p v-else class="text-center text-gray-500">Aucun lieu à afficher pour le moment.</p>
 
-      <div class="text-center mt-12">
-        <button @click="router.push('/places')"
-          class="px-6 py-3 bg-emerald-600 text-white rounded-md hover:bg-emerald-700 transition">
+      <div class="mt-8 text-center">
+        <button
+          type="button"
+          class="rounded-md bg-emerald-600 px-6 py-3 text-white transition hover:bg-emerald-700"
+          @click="router.push('/places')"
+        >
           Voir plus de lieux
         </button>
       </div>
     </div>
   </section>
-  <section v-else class="py-16">
+  <section v-else class="py-6 md:py-8">
     <div class="container mx-auto px-4 text-center">
       <p class="text-lg text-gray-600">Chargement des lieux...</p>
       <p>{{ placeStore.error }}</p>
@@ -91,88 +150,28 @@
   </section>
 
   <!-- Avis récents -->
-  <section v-if="!reviewStore.loading" class="py-16">
-    <h2 class="text-3xl font-bold text-center mb-12">Avis récents</h2>
-    <div v-if="recentReviews.length >0" class="container mx-auto px-4">
-      <ReviewCard v-for="review in recentReviews" :key="review.id" :review="review" />
+  <section v-if="!reviewStore.loading" class="bg-white py-6 md:py-8">
+    <div class="container mx-auto px-4">
+      <h2 v-reveal class="mb-6 text-center text-2xl font-bold md:text-3xl">Avis récents</h2>
+      <div
+        v-if="recentReviews.length > 0"
+        class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3"
+      >
+        <ReviewCard
+          v-for="(review, index) in recentReviews"
+          :key="review.id"
+          :review="review"
+          v-reveal="(index % 3) * 80"
+        />
+      </div>
+      <p v-else class="text-center text-gray-500">Aucun avis pour le moment.</p>
     </div>
   </section>
-  <section v-else class="py-16">
+  <section v-else class="py-6 md:py-8">
     <div class="container mx-auto px-4 text-center">
       <p class="text-lg text-gray-600">Chargement des avis...</p>
       <p>{{ reviewStore.error }}</p>
       <div class="loader"></div>
-    </div>
-  </section>
-
-  <!-- Section Statistiques -->
-  <section class="py-12 bg-emerald-600 text-white">
-    <div class="container mx-auto px-4">
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
-        <div>
-          <h3 class="text-4xl font-bold mb-2">{{ stats.places }}+</h3>
-          <p>Lieux référencés</p>
-        </div>
-        <div>
-          <h3 class="text-4xl font-bold mb-2">{{ stats.users }}+</h3>
-          <p>Utilisateurs actifs</p>
-        </div>
-        <div>
-          <h3 class="text-4xl font-bold mb-2">{{ stats.reviews }}+</h3>
-          <p>Avis partagés</p>
-        </div>
-        <div>
-          <h3 class="text-4xl font-bold mb-2">{{ stats.cities }}+</h3>
-          <p>Villes couvertes</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Section CTA -->
-  <section class="py-16 bg-white">
-    <div class="container mx-auto px-4 text-center">
-      <h2 class="text-3xl font-bold mb-4">Partagez vos découvertes</h2>
-      <p class="text-xl mb-8 max-w-2xl mx-auto text-gray-600">Vous connaissez un endroit incroyable ? Aidez les autres à
-        le découvrir en ajoutant vos avis et recommandations.</p>
-      <div class="flex flex-col sm:flex-row justify-center space-y-4 sm:space-y-0 sm:space-x-4">
-        <button class="px-8 py-3 bg-emerald-600 text-white font-bold rounded-md hover:bg-emerald-700 transition">
-          Ajouter un lieu
-        </button>
-        <button
-          class="px-8 py-3 border-2 border-emerald-600 text-emerald-600 font-bold rounded-md hover:bg-emerald-50 transition">
-          Écrire un avis
-        </button>
-      </div>
-    </div>
-  </section>
-
-  <!-- Application Mobile -->
-  <section class="py-16 bg-gray-100">
-    <div class="container mx-auto px-4">
-      <div class="flex flex-col md:flex-row items-center">
-        <div class="md:w-1/2 mb-8 md:mb-0">
-          <h2 class="text-3xl font-bold mb-4">Emportez GuideLocal partout avec vous</h2>
-          <p class="text-gray-600 mb-6">Téléchargez notre application mobile pour découvrir des lieux même hors
-            connexion, recevoir des recommandations personnalisées et partager vos expériences en temps réel.</p>
-          <div class="flex flex-col sm:flex-row space-y-3 sm:space-y-0 sm:space-x-4">
-            <button
-              class="flex items-center justify-center px-6 py-3 bg-black text-white rounded-md hover:bg-gray-800 transition">
-              <AppleIcon class="h-6 w-6 mr-2" />
-              <span>App Store</span>
-            </button>
-            <button
-              class="flex items-center justify-center px-6 py-3 bg-black text-white rounded-md hover:bg-gray-800 transition">
-              <SmartphoneIcon class="h-6 w-6 mr-2" />
-              <span>Google Play</span>
-            </button>
-          </div>
-        </div>
-        <div class="md:w-1/2 md:pl-12">
-          <img src="../assets/logo.svg?height=400&width=300" alt="Application mobile"
-            class="mx-auto rounded-lg shadow-xl">
-        </div>
-      </div>
     </div>
   </section>
 
@@ -181,10 +180,6 @@
 <script lang="ts" setup>
 
 import { computed, onMounted, ref } from 'vue'
-import {
-  Smartphone as SmartphoneIcon,
-  Apple as AppleIcon
-} from 'lucide-vue-next'
 import router from '@/router'
 import { usePlaceStore } from '@/stores/usePlaceStore'
 import { useCategoryStore } from '@/stores/useCategoryStore'
@@ -201,7 +196,7 @@ const categoryStore = useCategoryStore()
 
 const categories = computed(() => categoryStore.categories)
 const popularPlaces = computed(() => placeStore.places.slice(0, 3))
-const recentReviews = computed(() => reviewStore.reviews)
+const recentReviews = computed(() => reviewStore.reviews.slice(0, 6))
 const stats = {
   places: '5,000',
   users: '250,000',

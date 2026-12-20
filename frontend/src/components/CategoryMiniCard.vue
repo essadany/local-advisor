@@ -1,10 +1,10 @@
 <template>
-  <div class="bg-white rounded-lg shadow-md p-6 text-center hover:shadow-lg transition cursor-pointer">
-    <div class="inline-flex items-center justify-center w-16 h-16 bg-emerald-100 rounded-full mb-4">
-      <img v-if="categorie.icon" :src="categorie.icon" :alt="categorie.name" class="h-8 w-8 object-contain" />
+  <div class="flex h-full flex-col items-center rounded-lg bg-white p-4 text-center shadow-md transition-shadow hover:shadow-lg">
+    <div class="mb-3 inline-flex h-12 w-12 items-center justify-center rounded-full bg-emerald-100">
+      <img v-if="categorie.icon" :src="categorie.icon" :alt="categorie.name" class="h-6 w-6 object-contain" />
     </div>
-    <h3 class="text-lg font-semibold mb-2">{{ categorie.name }}</h3>
-    <p class="text-gray-600 text-sm">{{ categorie.description }}</p>
+    <h3 class="mb-1 text-base font-semibold">{{ categorie.name }}</h3>
+    <p class="line-clamp-2 text-sm text-gray-600">{{ categorie.description }}</p>
   </div>
 </template>
 
