@@ -67,6 +67,7 @@
 
           <div class="border-t border-gray-700 mt-12 pt-8 text-center text-gray-400">
             <p>&copy; {{ new Date().getFullYear() }} GuideLocal. Tous droits réservés.</p>
+            <p class="mt-1 text-sm">Version {{ appVersion }}</p>
           </div>
         </div>
       </footer>
@@ -83,5 +84,5 @@ import {
   Phone,
 } from 'lucide-vue-next'
 
-
+const appVersion = `v${__APP_VERSION__}`
   </script>
