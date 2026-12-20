@@ -46,17 +46,20 @@ Le seeder est désactivé par défaut (`app.seed.enabled=false`) et n'est actif 
 
 Les versions sont alignées entre `backend/localadvisor/pom.xml`, `frontend/package.json` et
 `frontend/package-lock.json`. Le script de release met à jour ces fichiers, crée le commit et le tag.
+`bump` affiche la branche courante et demande de la confirmer ; il est possible de saisir une autre
+branche (existante ou nouvelle) avant de confirmer la version.
 
 ```bash
-./scripts/release.sh bump patch        # 0.0.0 -> 0.0.1 + commit
-./scripts/release.sh bump 1.0.0        # version explicite + commit
+./scripts/release.sh bump              # propose 0.0.1, demande confirmation puis commit
+./scripts/release.sh bump minor        # propose 0.1.0, demande confirmation puis commit
+./scripts/release.sh bump 1.0.0        # propose 1.0.0, demande confirmation puis commit
 ./scripts/release.sh check             # vérifie l'alignement des versions
 ./scripts/release.sh release --push    # tag vX.Y.Z + push (déclenche le pipeline de release)
 ```
 
-`release` doit être lancé depuis `master`/`main`. Le tag `vX.Y.Z` déclenche tests, build, scan
-de sécurité, puis le push des images avec le tag `vX.Y.Z` uniquement si les scans passent. La
-production doit référencer un tag ou un digest immuable, jamais `latest`.
+`release` et `deploy` (hors `--check`) doivent être lancés depuis `master`/`main`. Le tag `vX.Y.Z`
+déclenche tests, build, scan de sécurité, puis le push des images avec le tag `vX.Y.Z` uniquement
+si les scans passent. La production doit référencer un tag ou un digest immuable, jamais `latest`.
 
 ---
 
@@ -66,17 +69,21 @@ Cible : Oracle Cloud Always Free (A1 2 OCPU / 12 Go). Preprod et prod peuvent co
 même VM avec deux projets Compose séparés (ports, volumes et bases distincts) ; la preprod peut
 être arrêtée hors usage.
 
+- Même `docker-compose.yml` que le développement : en déploiement, les images sont tirées du
+  registry et jamais reconstruites (`--no-build`).
 - Configuration non secrète : `deploy/preprod.conf`, `deploy/prod.conf` (`IMAGE_TAG`, ports, base, registry).
 - Secrets : `deploy/<env>.env`, non versionnés, à créer depuis `deploy/<env>.env.example`.
 - Prérequis : images `vX.Y.Z` poussées par le pipeline, Docker + Compose sur la VM, `REGISTRY_USER` /
   `REGISTRY_TOKEN` renseignés si le registry GitLab est privé.
-- Promotion : on teste le même tag en preprod, puis on met à jour `IMAGE_TAG` dans `deploy/prod.conf`
-  et on redéploie.
+- Le script remplit `IMAGE_TAG` dans `deploy/<env>.conf` à partir de la version courante (ou du tag
+  passé en argument), puis déploie. Pour promouvoir : déployer le même tag en preprod puis en prod.
+- Preprod et prod utilisent des ports locaux distincts (`POSTGRES_PORT`, `BACKEND_PORT`,
+  `FRONTEND_PORT`) pour cohabiter sur la même VM.
 
 ```bash
-./scripts/deploy.sh preprod --check   # valide la config sans déployer
-./scripts/deploy.sh preprod           # pull + up du projet Compose preprod
-./scripts/deploy.sh prod              # pull + up du projet Compose prod
+./scripts/release.sh deploy preprod --check     # valide la config sans modifier ni déployer
+./scripts/release.sh deploy preprod             # remplit IMAGE_TAG, pull + up preprod
+./scripts/release.sh deploy prod v1.2.3         # déploie un tag précis en prod
 ```
 
 ---
