@@ -42,6 +42,24 @@ Le seeder est désactivé par défaut (`app.seed.enabled=false`) et n'est actif 
 
 ---
 
+## Versions et releases
+
+Les versions sont alignées entre `backend/localadvisor/pom.xml`, `frontend/package.json` et
+`frontend/package-lock.json`. Le script de release met à jour ces fichiers, crée le commit et le tag.
+
+```bash
+./scripts/release.sh bump patch        # 0.0.0 -> 0.0.1 + commit
+./scripts/release.sh bump 1.0.0        # version explicite + commit
+./scripts/release.sh check             # vérifie l'alignement des versions
+./scripts/release.sh release --push    # tag vX.Y.Z + push (déclenche le pipeline de release)
+```
+
+`release` doit être lancé depuis `master`/`main`. Le tag `vX.Y.Z` déclenche tests, build, scan,
+push des images `SHA` + `vX.Y.Z`, puis la GitLab Release. La production doit référencer un tag
+ou un digest immuable, jamais `latest`.
+
+---
+
 ## Fonctionnalités principales
 
 - Inscription/connexion avec JWT

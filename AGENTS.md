@@ -56,6 +56,10 @@ cd frontend && npm run type-check && npm run test:unit -- --run
 
 # Build and verify Docker images
 docker compose --env-file stack_my_settings build
+
+# Prepare and publish a release
+./scripts/release.sh bump patch
+./scripts/release.sh release --push
 ```
 
 Before pushing, verify: `docker compose --env-file stack_my_settings up --build` succeeds.
