@@ -1,5 +1,5 @@
 <template>
-  <div class="bg-white rounded-lg shadow-md p-6 text-center hover:shadow-lg transition cursor-pointer">
+  <div class="flex h-full flex-col items-center rounded-lg bg-white p-6 text-center shadow-md transition-shadow hover:shadow-lg">
     <div class="inline-flex items-center justify-center w-16 h-16 bg-emerald-100 rounded-full mb-4">
       <img v-if="categorie.icon" :src="categorie.icon" :alt="categorie.name" class="h-8 w-8 object-contain" />
     </div>
