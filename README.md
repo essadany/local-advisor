@@ -54,9 +54,9 @@ Les versions sont alignées entre `backend/localadvisor/pom.xml`, `frontend/pack
 ./scripts/release.sh release --push    # tag vX.Y.Z + push (déclenche le pipeline de release)
 ```
 
-`release` doit être lancé depuis `master`/`main`. Le tag `vX.Y.Z` déclenche tests, build, scan,
-puis le push des images `SHA` + `vX.Y.Z`. La production doit référencer un tag ou un digest
-immuable, jamais `latest`.
+`release` doit être lancé depuis `master`/`main`. Le tag `vX.Y.Z` déclenche tests, build, scan
+de sécurité, puis le push des images avec le tag `vX.Y.Z` uniquement si les scans passent. La
+production doit référencer un tag ou un digest immuable, jamais `latest`.
 
 ---
 
