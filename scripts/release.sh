@@ -11,18 +11,24 @@ PACKAGE_LOCK="frontend/package-lock.json"
 usage() {
   cat <<'EOF'
 Usage:
-  ./scripts/release.sh bump <patch|minor|major|X.Y.Z> [--push]
+  ./scripts/release.sh bump [patch|minor|major|X.Y.Z] [--push]
   ./scripts/release.sh release [--push]
   ./scripts/release.sh check
+  ./scripts/release.sh deploy <preprod|prod> [vX.Y.Z] [--check]
 
 Commands:
-  bump     Update backend/localadvisor/pom.xml, frontend/package.json and
-           frontend/package-lock.json, then commit.
+  bump     Ask to confirm the current branch (or enter another), propose the
+           next version (patch by default), ask for confirmation, update version
+           files and commit.
   release  Tag the current version as vX.Y.Z (and push with --push).
-  check    Verify that version files match (and match CI_COMMIT_TAG when set).
+  check    Verify that package.json, package-lock.json and pom.xml match
+           (and match CI_COMMIT_TAG when set).
+  deploy   Set IMAGE_TAG from the current version (or the given tag), pull
+           images and start the project. Actual deployment requires master/main.
 
 Options:
   --push   Push the branch/tag to origin.
+  --check  Validate the deploy configuration without changing files or deploying.
 EOF
 }
 
@@ -40,12 +46,16 @@ require_release_branch() {
   branch="$(git rev-parse --abbrev-ref HEAD)"
   case "$branch" in
     master|main) ;;
-    *) die "release must run from master or main (current: $branch)" ;;
+    *) die "release/deploy must run from master or main (current: $branch)" ;;
   esac
 }
 
 package_version() {
-  node -p "require('./$PACKAGE_JSON').version"
+  if command -v node >/dev/null 2>&1; then
+    node -p "require('./$PACKAGE_JSON').version"
+  else
+    sed -n 's/^[[:space:]]*"version":[[:space:]]*"\([^"]*\)".*/\1/p' "$PACKAGE_JSON" | head -n 1
+  fi
 }
 
 lock_version() {
@@ -60,9 +70,33 @@ validate_version() {
   [[ "$1" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || die "invalid version '$1' (expected X.Y.Z)"
 }
 
+validate_tag() {
+  [[ "$1" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || die "invalid tag '$1' (expected vX.Y.Z)"
+}
+
+verify_versions() {
+  local pkg lock pom expected
+  pkg="$(package_version)"
+  lock="$(lock_version)"
+  pom="$(pom_version)"
+  validate_version "$pkg"
+  [ "$lock" = "$pkg" ] || die "$PACKAGE_LOCK version ($lock) does not match $PACKAGE_JSON ($pkg)"
+  [ "$pom" = "$pkg" ] || die "$POM version ($pom) does not match $PACKAGE_JSON ($pkg)"
+  if [ -n "${CI_COMMIT_TAG:-}" ]; then
+    expected="${CI_COMMIT_TAG#v}"
+    [ "$pkg" = "$expected" ] || die "$PACKAGE_JSON version ($pkg) does not match tag $CI_COMMIT_TAG"
+  fi
+  echo "Versions OK: package=$pkg lock=$lock pom=$pom"
+}
+
+set_conf_tag() {
+  local conf="$1" tag="$2"
+  IMAGE_TAG_VALUE="$tag" perl -0777 -pi -e 's/^IMAGE_TAG=.*$/IMAGE_TAG=$ENV{IMAGE_TAG_VALUE}/m' "$conf"
+  grep -Fqx "IMAGE_TAG=$tag" "$conf" || die "failed to set IMAGE_TAG in $conf"
+}
+
 bump_version() {
   local current="$1" part="$2" major minor patch
-  current="${current%%-*}"
   IFS=. read -r major minor patch <<< "$current"
   case "$part" in
     major) major=$((major + 1)); minor=0; patch=0 ;;
@@ -82,93 +116,210 @@ set_versions() {
   [ "$(pom_version)" = "$version" ] || die "failed to update $POM"
 }
 
-commit_bump() {
-  local version="$1"
-  git add "$POM" "$PACKAGE_JSON" "$PACKAGE_LOCK"
-  git commit -m "chore: bump version to $version"
+confirm() {
+  local reply
+  printf '%s [y/N] ' "$1"
+  IFS= read -r reply || true
+  case "${reply:-}" in
+    y|Y|yes|YES) return 0 ;;
+    *) return 1 ;;
+  esac
 }
 
-push_branch() {
-  git push origin HEAD
-}
-
-push_tag() {
-  git push origin "$1"
+select_branch() {
+  local current="$1" reply
+  SELECTED_BRANCH=""
+  printf 'Branche actuelle : %s\n' "$current"
+  printf 'Confirmer cette branche ? [y/N] (ou saisir une autre branche) '
+  IFS= read -r reply || true
+  case "${reply:-}" in
+    y|Y|yes|YES)
+      SELECTED_BRANCH="$current"
+      ;;
+    ""|n|N|no|NO)
+      return 1
+      ;;
+    *)
+      git check-ref-format --branch "$reply" >/dev/null 2>&1 || die "invalid branch name '$reply'"
+      SELECTED_BRANCH="$reply"
+      ;;
+  esac
 }
 
 cmd_bump() {
-  local target="${1:-}" push="${2:-false}" current next
-  [ -n "$target" ] || die "missing bump (patch, minor, major or X.Y.Z)"
+  local push=false target="" current next
+  local current_branch branch created_branch=false
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --push) push=true ;;
+      -*) die "unknown option '$1'" ;;
+      *)
+        [ -z "$target" ] || die "unexpected argument '$1'"
+        target="$1"
+        ;;
+    esac
+    shift
+  done
+  [ -n "$target" ] || target="patch"
+
   require_clean_tree
+  current_branch="$(git rev-parse --abbrev-ref HEAD)"
+  select_branch "$current_branch" || {
+    echo "Bump annulé"
+    return 0
+  }
+  branch="$SELECTED_BRANCH"
+  if [ "$branch" != "$current_branch" ]; then
+    if git show-ref --verify --quiet "refs/heads/$branch"; then
+      git switch --quiet "$branch"
+    else
+      git switch --quiet -c "$branch"
+      created_branch=true
+    fi
+    echo "Branche active : $branch"
+  fi
+
   current="$(package_version)"
+  validate_version "$current"
   case "$target" in
     patch|minor|major) next="$(bump_version "$current" "$target")" ;;
     *) validate_version "$target"; next="$target" ;;
   esac
   [ "$next" != "$current" ] || die "version is already $next"
+
+  printf 'Version actuelle : %s\nProchaine version proposée : %s\n' "$current" "$next"
+  if ! confirm "Confirmer le bump vers $next ?"; then
+    if [ "$branch" != "$current_branch" ]; then
+      git switch --quiet "$current_branch"
+      if [ "$created_branch" = true ]; then
+        git branch -d "$branch" >/dev/null
+      fi
+    fi
+    echo "Bump annulé"
+    return 0
+  fi
+
   set_versions "$next"
-  commit_bump "$next"
+  git add "$POM" "$PACKAGE_JSON" "$PACKAGE_LOCK"
+  git commit -m "chore: bump version to $next"
   echo "Version bumped: $current -> $next"
   if [ "$push" = true ]; then
-    push_branch
+    git push origin HEAD
   fi
 }
 
 cmd_release() {
-  local push="${1:-false}" version tag
+  local push=false version tag
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --push) push=true ;;
+      *) die "unexpected argument '$1'" ;;
+    esac
+    shift
+  done
+
   require_clean_tree
   require_release_branch
+  verify_versions
   version="$(package_version)"
-  validate_version "$version"
-  [ "$(pom_version)" = "$version" ] || die "$POM version ($(pom_version)) does not match $PACKAGE_JSON ($version)"
-  [ "$(lock_version)" = "$version" ] || die "$PACKAGE_LOCK version ($(lock_version)) does not match $PACKAGE_JSON ($version)"
   tag="v$version"
-  git rev-parse -q --verify "refs/tags/$tag" >/dev/null && die "tag $tag already exists"
+  if git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
+    die "tag $tag already exists"
+  fi
+  if [ "$push" = true ]; then
+    git push origin HEAD
+  fi
   git tag -a "$tag" -m "Release $tag"
   echo "Tagged $tag"
   if [ "$push" = true ]; then
-    push_branch
-    push_tag "$tag"
+    git push origin "$tag"
   else
     echo "Next: git push origin HEAD && git push origin $tag"
   fi
 }
 
 cmd_check() {
-  local pkg lock pom expected
-  pkg="$(package_version)"
-  lock="$(lock_version)"
-  pom="$(pom_version)"
-  [ "$pkg" = "$lock" ] || die "$PACKAGE_LOCK version ($lock) does not match $PACKAGE_JSON ($pkg)"
-  if [ -n "${CI_COMMIT_TAG:-}" ]; then
-    expected="${CI_COMMIT_TAG#v}"
-    [ "$pkg" = "$expected" ] || die "$PACKAGE_JSON version ($pkg) does not match tag $CI_COMMIT_TAG"
-    [ "$pom" = "$expected" ] || die "$POM version ($pom) does not match tag $CI_COMMIT_TAG"
-  fi
-  echo "Versions OK: package=$pkg lock=$lock pom=$pom"
+  [ $# -eq 0 ] || die "unexpected argument '$1'"
+  verify_versions
 }
 
-parse_args() {
-  PUSH=false
-  ARGS=()
-  local arg
-  for arg in "$@"; do
-    case "$arg" in
-      --push) PUSH=true ;;
-      -h|--help) usage; exit 0 ;;
-      *) ARGS+=("$arg") ;;
+cmd_deploy() {
+  local env="" tag_arg="" check=false
+  local conf env_file tag version compose
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --check) check=true ;;
+      -*) die "unknown option '$1'" ;;
+      *)
+        if [ -z "$env" ]; then
+          env="$1"
+        elif [ -z "$tag_arg" ]; then
+          tag_arg="$1"
+        else
+          die "unexpected argument '$1'"
+        fi
+        ;;
     esac
+    shift
   done
+  case "$env" in
+    preprod|prod) ;;
+    *) die "missing or invalid environment (expected preprod or prod)" ;;
+  esac
+
+  conf="deploy/$env.conf"
+  env_file="deploy/$env.env"
+  [ -f "$conf" ] || die "missing $conf"
+  [ -f "$env_file" ] || die "missing $env_file (copy deploy/$env.env.example)"
+  set -a
+  # shellcheck disable=SC1090
+  . "$conf"
+  # shellcheck disable=SC1090
+  . "$env_file"
+  set +a
+
+  if [ -n "$tag_arg" ]; then
+    tag="$tag_arg"
+  else
+    version="$(package_version)"
+    validate_version "$version"
+    tag="v$version"
+  fi
+  validate_tag "$tag"
+
+  for var in COMPOSE_PROJECT REGISTRY_IMAGE DB_PASSWORD JWT_SECRET; do
+    [ -n "${!var:-}" ] || die "missing $var"
+  done
+
+  export IMAGE_TAG="$tag"
+  compose=(docker compose -p "$COMPOSE_PROJECT" -f docker-compose.yml)
+  "${compose[@]}" config -q
+  if [ "$check" = true ]; then
+    echo "Deploy config OK: env=$env tag=$tag project=$COMPOSE_PROJECT"
+    return 0
+  fi
+
+  require_release_branch
+
+  if [ -n "${REGISTRY_USER:-}" ] && [ -n "${REGISTRY_TOKEN:-}" ]; then
+    printf '%s' "$REGISTRY_TOKEN" | docker login "${REGISTRY_IMAGE%%/*}" --username "$REGISTRY_USER" --password-stdin
+  fi
+  "${compose[@]}" pull
+  "${compose[@]}" up -d --no-build --remove-orphans
+  set_conf_tag "$conf" "$tag"
+  "${compose[@]}" ps
+  echo "Deployed $env with $tag (project $COMPOSE_PROJECT)"
 }
 
 main() {
-  parse_args "$@"
-  local command="${ARGS[0]:-}"
+  local command="${1:-}"
+  [ $# -eq 0 ] || shift
   case "$command" in
-    bump) cmd_bump "${ARGS[1]:-}" "$PUSH" ;;
-    release) cmd_release "$PUSH" ;;
-    check) cmd_check ;;
-    "") usage ;;
+    bump) cmd_bump "$@" ;;
+    release) cmd_release "$@" ;;
+    check) cmd_check "$@" ;;
+    deploy) cmd_deploy "$@" ;;
+    -h|--help|"") usage ;;
     *) usage; exit 1 ;;
   esac
 }
