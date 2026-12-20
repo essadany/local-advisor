@@ -60,6 +60,27 @@ production doit référencer un tag ou un digest immuable, jamais `latest`.
 
 ---
 
+## Déploiement (preprod / prod)
+
+Cible : Oracle Cloud Always Free (A1 2 OCPU / 12 Go). Preprod et prod peuvent cohabiter sur la
+même VM avec deux projets Compose séparés (ports, volumes et bases distincts) ; la preprod peut
+être arrêtée hors usage.
+
+- Configuration non secrète : `deploy/preprod.conf`, `deploy/prod.conf` (`IMAGE_TAG`, ports, base, registry).
+- Secrets : `deploy/<env>.env`, non versionnés, à créer depuis `deploy/<env>.env.example`.
+- Prérequis : images `vX.Y.Z` poussées par le pipeline, Docker + Compose sur la VM, `REGISTRY_USER` /
+  `REGISTRY_TOKEN` renseignés si le registry GitLab est privé.
+- Promotion : on teste le même tag en preprod, puis on met à jour `IMAGE_TAG` dans `deploy/prod.conf`
+  et on redéploie.
+
+```bash
+./scripts/deploy.sh preprod --check   # valide la config sans déployer
+./scripts/deploy.sh preprod           # pull + up du projet Compose preprod
+./scripts/deploy.sh prod              # pull + up du projet Compose prod
+```
+
+---
+
 ## Fonctionnalités principales
 
 - Inscription/connexion avec JWT

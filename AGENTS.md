@@ -60,6 +60,10 @@ docker compose --env-file stack_my_settings build
 # Prepare and publish a release
 ./scripts/release.sh bump patch
 ./scripts/release.sh release --push
+
+# Deploy preprod / prod (deploy/<env>.conf + deploy/<env>.env)
+./scripts/deploy.sh preprod --check
+./scripts/deploy.sh preprod
 ```
 
 Before pushing, verify: `docker compose --env-file stack_my_settings up --build` succeeds.
