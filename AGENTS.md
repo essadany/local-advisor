@@ -67,8 +67,8 @@ docker compose --env-file stack_my_settings build
 ```
 
 Before pushing, verify: `docker compose --env-file stack_my_settings up --build` succeeds.
-After pushing, verify the pipeline builds, tests, and scans without failures (ADR 0007:
-backend verify, frontend checks, Docker build, Trivy/Gitleaks).
+After pushing, verify tests and Gitleaks pass (ADR 0007: backend verify, frontend checks). Docker
+build and Trivy scans run automatically on release tags and can be triggered manually otherwise.
 
 ---
 
