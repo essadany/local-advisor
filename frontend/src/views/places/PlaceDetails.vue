@@ -104,14 +104,34 @@
             <div v-if="reviewsLoading" class="text-gray-600">Chargement des avis...</div>
             <div v-else-if="reviews.length === 0" class="text-gray-600">Aucun avis pour le moment.</div>
             <div v-else class="space-y-6">
-              <div v-for="avis in reviews" :key="avis.id" class="border-b border-gray-200 pb-6 last:border-b-0">
-                <div class="flex justify-between items-start mb-2">
-                  <div>
-                    <h4 class="font-bold text-gray-800">{{ avis.author.name ?? 'Utilisateur' }}</h4>
-                    <p class="text-gray-600 text-sm" v-if="avis.createdAt">{{ formatDate(avis.createdAt) }}</p>
+              <div
+                v-for="(avis, index) in reviews"
+                :key="avis.id"
+                class="border-b border-gray-200 pb-6 last:border-b-0"
+                v-reveal="(index % 3) * 60"
+              >
+                <div class="mb-2 flex items-start justify-between gap-4">
+                  <div class="flex items-center gap-3">
+                    <UserAvatar :name="avis.author.name ?? 'Utilisateur'" />
+                    <div>
+                      <h4 class="font-bold text-gray-800">{{ avis.author.name ?? 'Utilisateur' }}</h4>
+                      <p v-if="avis.createdAt" class="text-sm text-gray-600">
+                        {{ formatDate(avis.createdAt) }}
+                      </p>
+                    </div>
                   </div>
-                  <div class="flex">
-                    <StarIcon v-for="n in 5" :key="n" class="h-4 w-4" :class="n <= avis.rating ? 'text-yellow-500' : 'text-gray-300'" />
+                  <div
+                    class="flex shrink-0"
+                    role="img"
+                    :aria-label="`Note : ${avis.rating} sur 5`"
+                  >
+                    <StarIcon
+                      v-for="n in 5"
+                      :key="n"
+                      class="h-4 w-4"
+                      :class="n <= avis.rating ? 'text-yellow-500' : 'text-gray-300'"
+                      aria-hidden="true"
+                    />
                   </div>
                 </div>
                 <p class="text-gray-700">{{ avis.content }}</p>
@@ -129,6 +149,7 @@ import { onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
 import { ChevronRightIcon, GlobeIcon, MapIcon, MapPinIcon, PencilIcon, PhoneIcon, StarIcon } from 'lucide-vue-next';
 import { createReview, getPlace, getReviews } from '@/api/generated/sdk.gen';
+import UserAvatar from '@/components/UserAvatar.vue';
 import type { PlaceResponse, ReviewResponse } from '@/api/generated/types.gen';
 
 const route = useRoute();
