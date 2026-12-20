@@ -55,8 +55,8 @@ Les versions sont alignées entre `backend/localadvisor/pom.xml`, `frontend/pack
 ```
 
 `release` doit être lancé depuis `master`/`main`. Le tag `vX.Y.Z` déclenche tests, build, scan,
-push des images `SHA` + `vX.Y.Z`, puis la GitLab Release. La production doit référencer un tag
-ou un digest immuable, jamais `latest`.
+puis le push des images `SHA` + `vX.Y.Z`. La production doit référencer un tag ou un digest
+immuable, jamais `latest`.
 
 ---
 

@@ -2,7 +2,6 @@ stages:
   - test
   - build
   - security
-  - release
 
 workflow:
   rules:
@@ -133,15 +132,3 @@ security:images:
   script:
     - trivy image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 --no-progress "$IMAGE_BACKEND:$CI_COMMIT_SHA"
     - trivy image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 --no-progress "$IMAGE_FRONTEND:$CI_COMMIT_SHA"
-
-release:create:
-  stage: release
-  image: registry.gitlab.com/gitlab-org/release-cli:v0.24.0
-  rules:
-    - if: '$CI_COMMIT_TAG'
-  script:
-    - echo "Creating release $CI_COMMIT_TAG"
-  release:
-    tag_name: '$CI_COMMIT_TAG'
-    name: 'Release $CI_COMMIT_TAG'
-    description: "Container images: $IMAGE_BACKEND:$CI_COMMIT_TAG and $IMAGE_FRONTEND:$CI_COMMIT_TAG"
