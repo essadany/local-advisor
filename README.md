@@ -25,12 +25,36 @@ LocalAdvisor permet de découvrir, partager et évaluer des lieux (restaurants, 
 
 1. **Copier `stack_my_settings.example` vers `stack_my_settings`** et renseigner les valeurs réelles pour `DB_PASSWORD` et `JWT_SECRET`.
 2. **Lancer le projet en local :**
-   ```bash
-   docker-compose up --env-file stack_my_settings --build
-   ```
+   - Stack complète (images de production) :
+     ```bash
+     docker compose --env-file stack_my_settings up --build
+     ```
+   - Développement avec hot reload frontend/backend :
+     ```bash
+     docker compose --env-file stack_my_settings -f docker-compose.yml -f docker-compose.dev.yml up --build
+     ```
 3. **Interfaces :**
    - Frontend (SPA) : http://localhost:4173
    - Backend (API REST) : http://localhost:8080
+
+### Développement avec hot reload
+
+`docker-compose.dev.yml` surcharge uniquement `backend` et `frontend` par-dessus
+`docker-compose.yml` (PostgreSQL et configuration commune restent partagés). Les images `dev`
+sont des stages des Dockerfiles existants, construits à la demande via `--build`.
+
+- **Frontend** : Vite sert le code monté depuis `./frontend` sur le port 4173, comme la stack
+  complète. Le proxy `/api` cible `http://backend:8080` dans le réseau Compose ; hors conteneur,
+  le défaut reste `http://localhost:8080`. `frontend_node_modules` est un volume nommé pour ne pas
+  masquer les dépendances avec le montage du code.
+- **Backend** : `dev-container.sh` surveille `src/main` et `pom.xml`, recompile avec Maven, et
+  Spring Boot DevTools redémarre le contexte applicatif. `backend_target` et `maven_repo` sont des
+  volumes nommés pour conserver les classes et le cache Maven entre les recréations.
+- Après une modification de `package-lock.json` :
+  ```bash
+  docker compose --env-file stack_my_settings -f docker-compose.yml -f docker-compose.dev.yml run --rm --no-deps frontend npm ci
+  docker compose --env-file stack_my_settings -f docker-compose.yml -f docker-compose.dev.yml restart frontend
+  ```
 
 ### Données de test (profil `dev`)
 

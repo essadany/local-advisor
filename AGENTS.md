@@ -45,7 +45,10 @@ If any answer raises a flag, the PR is not merged.
 ## Workflow
 
 ```bash
-# Local development
+# Local development (hot reload frontend + backend)
+docker compose --env-file stack_my_settings -f docker-compose.yml -f docker-compose.dev.yml up --build
+
+# Full-stack production-like images
 docker compose --env-file stack_my_settings up --build
 
 # Run backend tests
