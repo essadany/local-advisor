@@ -3,6 +3,7 @@ set -euo pipefail
 
 ENV_FILE="stack_my_settings"
 COMPOSE_FILE="docker-compose.yml"
+DEV_COMPOSE_FILE="docker-compose.dev.yml"
 BACKEND_DIR="backend/localadvisor"
 
 open_terminal() {
@@ -48,6 +49,7 @@ show_menu() {
   echo " 4) View logs          (docker compose --env-file $ENV_FILE logs -f)"
   echo " 5) Logs: new terminal (opens logs in a separate window)"
   echo " 6) Database: psql     (docker compose exec postgres-db psql)"
+  echo " 7) Start dev stack    (hot reload frontend/backend, -f $DEV_COMPOSE_FILE)"
   echo " 8) Database: JShell Console (ad-hoc Java/JPA queries, Django shell_plus-like)"
   echo " 9) Resync password   (update postgres pwd from stack_my_settings)"
   echo "10) Exit"
@@ -58,11 +60,12 @@ show_menu() {
 show_help() {
   echo "LocalAdvisor Stack Manager"
   echo ""
-echo "Usage: $0 {menu|start|stop|logs|psql|jshell|-h}"
+echo "Usage: $0 {menu|start|dev|stop|logs|psql|jshell|-h}"
 echo ""
 echo "Commands:"
 echo "  menu      Interactive menu (default)"
 echo "  start     Build images and start containers (detached)"
+echo "  dev       Build dev images and start containers with hot reload (detached)"
 echo "  stop      Stop and remove containers"
 echo "  logs      Tail logs from all services"
 echo "  psql      Open psql shell into postgres-db"
@@ -70,10 +73,15 @@ echo "  jshell    Open JShell Console with JPA repos pre-imported (new terminal)
 echo "  -h, --help  Show this help"
   echo ""
   echo "All commands use: docker compose --env-file $ENV_FILE -f $COMPOSE_FILE"
+  echo "Dev commands add: -f $DEV_COMPOSE_FILE"
 }
 
 docker_compose() {
   docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" "$@"
+}
+
+docker_compose_dev() {
+  docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" -f "$DEV_COMPOSE_FILE" "$@"
 }
 
 case "${1:-menu}" in
@@ -102,6 +110,10 @@ case "${1:-menu}" in
           echo "Opening psql shell into postgres-db ..."
           docker_compose exec postgres-db psql -U "${POSTGRES_USER:-postgres}" "${POSTGRES_DB:-localadvisor}"
           ;;
+         7)
+          docker_compose_dev up --build -d && echo "Dev stack started."
+          open_logs
+          ;;
          8) open_jshell ;;
          9)
           echo "Resyncing postgres password from $ENV_FILE ..."
@@ -118,9 +130,10 @@ case "${1:-menu}" in
     done
     ;;
   start)  shift; docker_compose up --build -d "$@" ;;
+  dev)    shift; docker_compose_dev up --build -d "$@" ;;
   stop)   shift; docker_compose down "$@" ;;
   logs)   shift; docker_compose logs -f "$@" ;;
   psql)   shift; docker_compose exec postgres-db psql -U "${POSTGRES_USER:-postgres}" "${POSTGRES_DB:-localadvisor}" "$@" ;;
   jshell) open_jshell ;;
-  *)      echo "Usage: $0 {menu|start|stop|logs|psql|jshell|-h}" ;;
+  *)      echo "Usage: $0 {menu|start|dev|stop|logs|psql|jshell|-h}" ;;
 esac
