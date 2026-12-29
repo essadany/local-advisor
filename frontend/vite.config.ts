@@ -10,6 +10,8 @@ const packageJson = JSON.parse(
   readFileSync(new URL('./package.json', import.meta.url), 'utf8'),
 ) as { version: string }
 
+const apiProxyTarget = process.env.API_PROXY_TARGET ?? 'http://localhost:8080'
+
 // https://vite.dev/config/
 export default defineConfig({
   define: {
@@ -28,7 +30,7 @@ export default defineConfig({
   server: {
     proxy: {
       '/api': {
-        target: 'http://localhost:8080', // Backend Spring Boot
+        target: apiProxyTarget,
         changeOrigin: true,
         secure: false
       }
