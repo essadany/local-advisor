@@ -6,7 +6,7 @@ LocalAdvisor permet de découvrir, partager et évaluer des lieux (restaurants, 
 
 ## Technologie principale
 
-- 🖥 **Backend:** Spring Boot 4.1.3 (Java 25, Maven), Sécurité JWT, JPA/Hibernate (PostgreSQL)
+- 🖥 **Backend:** Spring Boot 4.1.4 (Java 25, Maven), Sécurité JWT, JPA/Hibernate (PostgreSQL)
 - 🎨 **Frontend:** Vue 3, Vite, TypeScript, Pinia
 - 🐘 **Base de données:** PostgreSQL
 

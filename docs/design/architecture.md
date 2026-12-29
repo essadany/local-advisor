@@ -18,7 +18,7 @@ LocalAdvisor est un **monolithe modulaire** Spring Boot + Vue 3 + PostgreSQL. Le
 4. **Exploitation** (health checks, logs, sauvegardes, CI/CD, rollback).
 5. **Qualité frontend** (état serveur, guards réels, gestion d'erreurs, tests).
 
-Spring Boot 3.4.3 n'est plus supporté OSS. Migrer vers **4.1.x** (4.1.3, support jusqu'au 31 juillet 2027) ; 4.2.0 est trop récent comme cible par défaut.
+Spring Boot 3.4.3 n'est plus supporté OSS. Migrer vers **4.1.x** (4.1.4, support jusqu'au 31 juillet 2027) ; 4.2.0 est trop récent comme cible par défaut.
 
 ---
 
@@ -386,7 +386,7 @@ gratuitement pour cette branche.
 
 ### 6.2 Cible recommandée
 
-- **Spring Boot 4.1.3** (dernier patch 4.1.x) pour la production.
+- **Spring Boot 4.1.4** (dernier patch 4.1.x) pour la production.
 - **Spring Boot 4.2.0** est la dernière version, mais sortie le 19 novembre 2026 : attendre 2-3
   patchs avant de l'adopter, sauf si une fonctionnalité précise le justifie.
 - **Java 21** pour la Phase 0 (migration Boot). Boot 4 supporte Java 17 à 27.
@@ -410,7 +410,7 @@ gratuitement pour cette branche.
 ### 6.4 Étapes de migration
 
 1. Créer une branche dédiée, geler les fonctionnalités.
-2. Mettre à jour le parent Boot vers 4.1.3 en restant sur Java 21, lancer `./mvnw -B verify`.
+2. Mettre à jour le parent Boot vers 4.1.4 en restant sur Java 21, lancer `./mvnw -B verify`.
 3. Corriger les erreurs de compilation (Jakarta, Hibernate, Jackson).
 4. Migrer jjwt vers 0.12.7 et supprimer `jaxb-api`.
 5. Migrer springdoc vers 3.x et vérifier `/v3/api-docs`.
