@@ -17,10 +17,11 @@ Usage:
   ./scripts/release.sh deploy <preprod|prod> [vX.Y.Z] [--check]
 
 Commands:
-  bump     Ask to confirm the current branch (or enter another), propose the
-           next version (patch by default), ask for confirmation, update version
-           files and commit.
-  release  Tag the current version as vX.Y.Z (and push with --push).
+  bump     Propose the next version (patch by default), create a release
+           branch when on master/main, ask for confirmation, update version
+           files and commit. Merge the resulting MR before releasing.
+  release  Verify master is up to date with origin, tag the current version
+           as vX.Y.Z on the merged commit (and push with --push).
   check    Verify that package.json, package-lock.json and pom.xml match
            (and match CI_COMMIT_TAG when set).
   deploy   Set IMAGE_TAG from the current version (or the given tag), pull
@@ -48,6 +49,24 @@ require_release_branch() {
     master|main) ;;
     *) die "release/deploy must run from master or main (current: $branch)" ;;
   esac
+}
+
+is_release_branch() {
+  case "$1" in
+    master|main) return 0 ;;
+    *) return 1 ;;
+  esac
+}
+
+require_up_to_date() {
+  local branch local_sha remote_sha
+  branch="$(git rev-parse --abbrev-ref HEAD)"
+  git fetch --quiet --tags origin
+  remote_sha="$(git rev-parse --verify "refs/remotes/origin/$branch^{commit}" 2>/dev/null)" \
+    || die "remote branch origin/$branch not found; push it first"
+  local_sha="$(git rev-parse HEAD)"
+  [ "$local_sha" = "$remote_sha" ] \
+    || die "$branch ($local_sha) is not up to date with origin/$branch ($remote_sha); pull/merge first"
 }
 
 package_version() {
@@ -148,7 +167,7 @@ select_branch() {
 
 cmd_bump() {
   local push=false target="" current next
-  local current_branch branch created_branch=false
+  local current_branch branch
   while [ $# -gt 0 ]; do
     case "$1" in
       --push) push=true ;;
@@ -163,22 +182,6 @@ cmd_bump() {
   [ -n "$target" ] || target="patch"
 
   require_clean_tree
-  current_branch="$(git rev-parse --abbrev-ref HEAD)"
-  select_branch "$current_branch" || {
-    echo "Bump annulé"
-    return 0
-  }
-  branch="$SELECTED_BRANCH"
-  if [ "$branch" != "$current_branch" ]; then
-    if git show-ref --verify --quiet "refs/heads/$branch"; then
-      git switch --quiet "$branch"
-    else
-      git switch --quiet -c "$branch"
-      created_branch=true
-    fi
-    echo "Branche active : $branch"
-  fi
-
   current="$(package_version)"
   validate_version "$current"
   case "$target" in
@@ -186,17 +189,38 @@ cmd_bump() {
     *) validate_version "$target"; next="$target" ;;
   esac
   [ "$next" != "$current" ] || die "version is already $next"
+  current_branch="$(git rev-parse --abbrev-ref HEAD)"
 
   printf 'Version actuelle : %s\nProchaine version proposée : %s\n' "$current" "$next"
-  if ! confirm "Confirmer le bump vers $next ?"; then
-    if [ "$branch" != "$current_branch" ]; then
-      git switch --quiet "$current_branch"
-      if [ "$created_branch" = true ]; then
-        git branch -d "$branch" >/dev/null
-      fi
+  if is_release_branch "$current_branch"; then
+    branch="release/v$next"
+    if git show-ref --verify --quiet "refs/heads/$branch"; then
+      die "branch $branch already exists; delete it or choose another release branch"
     fi
+    echo "Bump via MR : la branche de release $branch sera créée depuis $current_branch"
+  else
+    select_branch "$current_branch" || {
+      echo "Bump annulé"
+      return 0
+    }
+    branch="$SELECTED_BRANCH"
+    if is_release_branch "$branch"; then
+      die "bump cannot commit directly on $branch; choose a release branch"
+    fi
+  fi
+
+  if ! confirm "Confirmer le bump vers $next ?"; then
     echo "Bump annulé"
     return 0
+  fi
+
+  if [ "$branch" != "$current_branch" ]; then
+    if git show-ref --verify --quiet "refs/heads/$branch"; then
+      git switch --quiet "$branch"
+    else
+      git switch --quiet -c "$branch"
+    fi
+    echo "Branche active : $branch"
   fi
 
   set_versions "$next"
@@ -204,12 +228,14 @@ cmd_bump() {
   git commit -m "chore: bump version to $next"
   echo "Version bumped: $current -> $next"
   if [ "$push" = true ]; then
-    git push origin HEAD
+    git push -u origin "$branch"
   fi
+  echo "Next: merge the $branch MR into master, then from master run:"
+  echo "  git pull --ff-only && ./scripts/release.sh release --push"
 }
 
 cmd_release() {
-  local push=false version tag
+  local push=false version tag commit_sha
   while [ $# -gt 0 ]; do
     case "$1" in
       --push) push=true ;;
@@ -220,21 +246,20 @@ cmd_release() {
 
   require_clean_tree
   require_release_branch
+  require_up_to_date
   verify_versions
   version="$(package_version)"
   tag="v$version"
   if git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
     die "tag $tag already exists"
   fi
-  if [ "$push" = true ]; then
-    git push origin HEAD
-  fi
+  commit_sha="$(git rev-parse HEAD)"
   git tag -a "$tag" -m "Release $tag"
-  echo "Tagged $tag"
+  echo "Tagged $tag at $commit_sha"
   if [ "$push" = true ]; then
-    git push origin "$tag"
+    git push --atomic origin HEAD "refs/tags/$tag"
   else
-    echo "Next: git push origin HEAD && git push origin $tag"
+    echo "Next: git push --atomic origin HEAD refs/tags/$tag"
   fi
 }
 

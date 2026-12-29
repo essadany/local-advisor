@@ -60,8 +60,10 @@ cd frontend && npm run type-check && npm run test:unit -- --run
 # Build and verify Docker images
 docker compose --env-file stack_my_settings build
 
-# Prepare and publish a release
-./scripts/release.sh bump
+# Prepare and publish a release (bump via MR, then tag the merged commit)
+./scripts/release.sh bump patch --push
+# open and merge the release/vX.Y.Z MR
+git switch master && git pull --ff-only
 ./scripts/release.sh release --push
 
 # Deploy preprod / prod (deploy/<env>.conf + deploy/<env>.env)

@@ -69,21 +69,29 @@ Le seeder est désactivé par défaut (`app.seed.enabled=false`) et n'est actif 
 ## Versions et releases
 
 Les versions sont alignées entre `backend/localadvisor/pom.xml`, `frontend/package.json` et
-`frontend/package-lock.json`. Le script de release met à jour ces fichiers, crée le commit et le tag.
-`bump` affiche la branche courante et demande de la confirmer ; il est possible de saisir une autre
-branche (existante ou nouvelle) avant de confirmer la version.
+`frontend/package-lock.json`. Le bump se fait sur une branche de release et passe par une MR ;
+`release` tague ensuite le commit mergé sur `master`.
 
 ```bash
-./scripts/release.sh bump              # propose 0.0.1, demande confirmation puis commit
-./scripts/release.sh bump minor        # propose 0.1.0, demande confirmation puis commit
-./scripts/release.sh bump 1.0.0        # propose 1.0.0, demande confirmation puis commit
+./scripts/release.sh bump              # crée release/vX.Y.Z, commit le bump (patch par défaut)
+./scripts/release.sh bump minor --push # idem + pousse la branche pour ouvrir la MR
 ./scripts/release.sh check             # vérifie l'alignement des versions
-./scripts/release.sh release --push    # tag vX.Y.Z + push (déclenche le pipeline de release)
+git switch master && git pull --ff-only
+./scripts/release.sh release --push    # tague le commit mergé + pousse (pipeline de release)
 ```
 
-`release` et `deploy` (hors `--check`) doivent être lancés depuis `master`/`main`. Le tag `vX.Y.Z`
-déclenche tests, build, scan de sécurité, puis le push des images avec le tag `vX.Y.Z` uniquement
-si les scans passent. La production doit référencer un tag ou un digest immuable, jamais `latest`.
+`bump` refuse de committer directement sur `master`/`main` : depuis `master`, il crée
+automatiquement `release/vX.Y.Z`, à merger via MR avant de lancer `release`. `release` et `deploy`
+(hors `--check`) doivent être lancés depuis `master`/`main` ; `release` vérifie que `master` local
+est à jour avec `origin/master` avant de créer le tag annoté `vX.Y.Z` (donc sur le commit mergé) et
+pousse commit + tag atomiquement. Pour retrouver le commit d'une version :
+`git rev-parse vX.Y.Z^{commit}` ; les images portent les labels OCI
+`org.opencontainers.image.version` et `org.opencontainers.image.revision`. Les tags `v*` sont
+protégés sur GitLab et GitHub.
+
+Le tag `vX.Y.Z` déclenche tests, build, scan de sécurité, puis le push des images avec le tag
+`vX.Y.Z` uniquement si les scans passent. La production doit référencer un tag ou un digest
+immuable, jamais `latest`.
 
 ---
 
